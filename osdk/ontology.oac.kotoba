@@ -1,0 +1,122 @@
+; Pure Kotoba S-form Companion Ontology for cloud-itonami/app-itonami-fuchi
+; Conforms to kotoba/oac/v1 S-form (zero EDN reader tags, Data != Authority).
+; Primary executable OSDK SSOT: osdk/ontology.mts + osdk/runtime.mts
+
+(ontology cloud.itonami.fuchisustenanceallocator.ontology
+  (:version 1)
+  (:schema-version "kotoba/oac/v1")
+  (:status :active-companion)
+  (:as-of "2026-12-15")
+  (:authority "cloud-itonami/app-itonami-fuchi")
+  (:iri-base "https://itonami.cloud/ns/fuchi-sustenance-allocator#")
+
+  (class :fuchi-sustenance-allocator/MaintainerShinsha
+    (:extends [:kotoba/Resource])
+    (:implements [:fuchi-sustenance-allocator/DomainGovernedArtifact])
+    (:primary-key :fuchi-sustenance-allocator/entityId)
+    (:required [:fuchi-sustenance-allocator/entityId :fuchi-sustenance-allocator/shinshaName :fuchi-sustenance-allocator/actorDomain :fuchi-sustenance-allocator/enrollmentTimestamp :fuchi-sustenance-allocator/activeStatus])
+    (:invariant "envelopeType must be one of {rice-stipend, housing-commons, compute-credit, tooling-access} and allocationAmount >= 0.0")
+    (:meaning "Enforces that no sustenance envelope may contain financial-investment vocabulary (NAV, carry, IRR, cap-table, exit, dividend) — cash is stri"))
+
+  (class :fuchi-sustenance-allocator/SustenanceEnvelope
+    (:extends [:kotoba/Resource])
+    (:implements [:fuchi-sustenance-allocator/DomainGovernedArtifact])
+    (:primary-key :fuchi-sustenance-allocator/entityId)
+    (:required [:fuchi-sustenance-allocator/entityId :fuchi-sustenance-allocator/envelopeType :fuchi-sustenance-allocator/allocationAmount :fuchi-sustenance-allocator/issuedTimestamp :fuchi-sustenance-allocator/dryRunStatus])
+    (:invariant "activeStatus == true AND enrollmentTimestamp is not null")
+    (:meaning "Guarantees that only active maintainers with completed enrollment can receive sustenance envelopes."))
+
+  (class :fuchi-sustenance-allocator/RailDispatchPlan
+    (:extends [:kotoba/Resource])
+    (:implements [:fuchi-sustenance-allocator/DomainGovernedArtifact])
+    (:primary-key :fuchi-sustenance-allocator/entityId)
+    (:required [:fuchi-sustenance-allocator/entityId :fuchi-sustenance-allocator/railName :fuchi-sustenance-allocator/dispatchTimestamp :fuchi-sustenance-allocator/priorityRank :fuchi-sustenance-allocator/offlineReady])
+    (:invariant "priorityRank > 0 AND priorityRank is unique across all RailDispatchPlan instances sharing the same railName")
+    (:meaning "Ensures rail dispatch plans maintain a consistent priority ordering within the priority stack."))
+
+  (class :fuchi-sustenance-allocator/DisplacementEvent
+    (:extends [:kotoba/Resource])
+    (:implements [:fuchi-sustenance-allocator/DomainGovernedArtifact])
+    (:primary-key :fuchi-sustenance-allocator/entityId)
+    (:required [:fuchi-sustenance-allocator/entityId :fuchi-sustenance-allocator/displacementType :fuchi-sustenance-allocator/tenureScore :fuchi-sustenance-allocator/occurredTimestamp :fuchi-sustenance-allocator/governanceApproved])
+    (:invariant "decisionType in {approve, reject, hold, escalate} AND disclosureAttested == true before any SustenanceEnvelope transitions from dryRunStatus")
+    (:meaning "Enforces that no outward or value-moving action may proceed without a governance decision with disclosure attestation."))
+
+  (class :fuchi-sustenance-allocator/AllocationIntent
+    (:extends [:kotoba/Resource])
+    (:implements [:fuchi-sustenance-allocator/DomainGovernedArtifact])
+    (:primary-key :fuchi-sustenance-allocator/entityId)
+    (:required [:fuchi-sustenance-allocator/entityId :fuchi-sustenance-allocator/intentCategory :fuchi-sustenance-allocator/requestedAmount :fuchi-sustenance-allocator/submittedTimestamp :fuchi-sustenance-allocator/fulfilledStatus])
+    (:invariant "tenureScore >= 0.0 AND governanceApproved == true before any DisplacementEvent of type exit or re-enrollment is recorded")
+    (:meaning "Validates that tenure scores are monotonically consistent with displacement event ordering for each maintainer."))
+
+  (class :fuchi-sustenance-allocator/GovernanceDecision
+    (:extends [:kotoba/Resource])
+    (:implements [:fuchi-sustenance-allocator/DomainGovernedArtifact])
+    (:primary-key :fuchi-sustenance-allocator/entityId)
+    (:required [:fuchi-sustenance-allocator/entityId :fuchi-sustenance-allocator/decisionType :fuchi-sustenance-allocator/decisionTimestamp :fuchi-sustenance-allocator/disclosureAttested :fuchi-sustenance-allocator/voteCount])
+    (:invariant "Data != Authority; requires VALIDATE_ONLY before execution.")
+    (:meaning "A governance decision record that authorizes or rejects a fuchi allocation, displacement, or rail dispatch — the authoritative gate for all outward actions."))
+
+  (relation :fuchi-sustenance-allocator/maintainerSustenanceEnvelope
+    (:from :fuchi-sustenance-allocator/MaintainerShinsha)
+    (:to :fuchi-sustenance-allocator/SustenanceEnvelope)
+    (:foreign-key :fuchi-sustenance-allocator/entityId))
+
+  (relation :fuchi-sustenance-allocator/railDispatchSustenanceEnvelope
+    (:from :fuchi-sustenance-allocator/RailDispatchPlan)
+    (:to :fuchi-sustenance-allocator/SustenanceEnvelope)
+    (:foreign-key :fuchi-sustenance-allocator/entityId))
+
+  (relation :fuchi-sustenance-allocator/displacementMaintainer
+    (:from :fuchi-sustenance-allocator/DisplacementEvent)
+    (:to :fuchi-sustenance-allocator/MaintainerShinsha)
+    (:foreign-key :fuchi-sustenance-allocator/entityId))
+
+  (relation :fuchi-sustenance-allocator/allocationIntentRailDispatch
+    (:from :fuchi-sustenance-allocator/AllocationIntent)
+    (:to :fuchi-sustenance-allocator/RailDispatchPlan)
+    (:foreign-key :fuchi-sustenance-allocator/entityId))
+
+  (relation :fuchi-sustenance-allocator/governanceDecisionAllocationIntent
+    (:from :fuchi-sustenance-allocator/GovernanceDecision)
+    (:to :fuchi-sustenance-allocator/AllocationIntent)
+    (:foreign-key :fuchi-sustenance-allocator/entityId))
+
+  (action :fuchi-sustenance-allocator/enroll-shinsha
+    (:target :fuchi-sustenance-allocator/MaintainerShinsha)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Enroll a new maintainer (信者) into the fuchi allocation pool, creating a maintainer record with initial eligibility flags."))
+
+  (action :fuchi-sustenance-allocator/issue-sustenance-envelope
+    (:target :fuchi-sustenance-allocator/SustenanceEnvelope)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Issue a new in-kind sustenance envelope (扶持米) as a dry-run allocation plan for a maintainer."))
+
+  (action :fuchi-sustenance-allocator/dispatch-rail-plan
+    (:target :fuchi-sustenance-allocator/RailDispatchPlan)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Create or update a rail dispatch plan to route resources along a named rail (hikari, murakumo, warifu, mitsuho, care-iyashi, okaimono, housing-commons)."))
+
+  (action :fuchi-sustenance-allocator/record-displacement-event
+    (:target :fuchi-sustenance-allocator/DisplacementEvent)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Record a displacement event for a maintainer, computing tenure score and flagging for governance review."))
+
+  (action :fuchi-sustenance-allocator/approve-governance-decision
+    (:target :fuchi-sustenance-allocator/GovernanceDecision)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Record a governance decision to approve or reject a pending allocation, displacement, or rail dispatch."))
+
+  (action :fuchi-sustenance-allocator/submit-allocation-intent
+    (:target :fuchi-sustenance-allocator/AllocationIntent)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Submit a new allocation intent expressing a request for sustenance, compute, housing, tooling, or liquidity resources."))
+
+)

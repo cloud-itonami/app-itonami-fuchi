@@ -1,0 +1,90 @@
+{
+  "ontologyRid": "ri.ontology.main.ontology.cloud-itonami-app-itonami-fuchi-v1",
+  "ontologyApiName": "cloudItonamiAppItonamiFuchi",
+  "ontologySha256": "c6e689c5835d4f7ad03cf4a6a9568a5e289fd2f0b6d2dd109bef6c3b0d6ef73d",
+  "ontologyMetadataSha256": "de30049aa2780c84d32c19296be5305e2a363857177caa2f390e756559c64ba2",
+  "sdkTreeSha256": "de51882265d9c51a6119dea445dfd4b0c7ed8da4e5806fa851af5946f1f33806",
+  "fileCount": 20,
+  "files": [
+    {
+      "path": "sdk/OntologyMetadata.ts",
+      "sha256": "98fbe2e53b208a77806baf43ee4909701faeb02bf01cc7133bfff7fee07f1c04"
+    },
+    {
+      "path": "sdk/index.ts",
+      "sha256": "abada9d106a53bd6d2a8651d95e27531f1591042b53e82a4614a803a3e2a0656"
+    },
+    {
+      "path": "sdk/ontology/actions.ts",
+      "sha256": "7689b4dbf6aec7cb68dabc2178abbe0507724cd35c245f12c3691884be01d3c6"
+    },
+    {
+      "path": "sdk/ontology/actions/approveGovernanceDecision.ts",
+      "sha256": "a68cdf843e501fa44f3e53d3a566c916b33e710591a151b194e84424bea64990"
+    },
+    {
+      "path": "sdk/ontology/actions/dispatchRailPlan.ts",
+      "sha256": "431a27632800daf6cb99b894fd7090cc513f1d9fa5f4c9006bd46ada83126bfb"
+    },
+    {
+      "path": "sdk/ontology/actions/enrollShinsha.ts",
+      "sha256": "9c08eea38290f26841605d62d3fc766f7069d65b8b8ed23ff464328b8073e2cd"
+    },
+    {
+      "path": "sdk/ontology/actions/issueSustenanceEnvelope.ts",
+      "sha256": "9fa19fc0c0500a01d95a5cc790678d48359fb7a43f8a5ee5bb31c89cb890eef2"
+    },
+    {
+      "path": "sdk/ontology/actions/recordDisplacementEvent.ts",
+      "sha256": "9b7d0d5da61e440d95b065d45dfcd073ab010b108609203a724bc872afec9f12"
+    },
+    {
+      "path": "sdk/ontology/actions/submitAllocationIntent.ts",
+      "sha256": "3cfc4f6617f64d4d915abb472398e45448169deb7bcc540c25d6f5505732c50e"
+    },
+    {
+      "path": "sdk/ontology/agents.ts",
+      "sha256": "8e609bb71c20b858c77f0e9f90bb1319db8477b13f9f965f1a1e18524bf50881"
+    },
+    {
+      "path": "sdk/ontology/interfaces.ts",
+      "sha256": "880015bae18831f601d8d4b2bac91a534e2cc2b1b79c6e75658dbf90cf86e3b5"
+    },
+    {
+      "path": "sdk/ontology/interfaces/DomainGovernedArtifact.ts",
+      "sha256": "00564e693786f79c8fb03e3342a45f2a87934c1203d8ac2d3b766f812afeaea9"
+    },
+    {
+      "path": "sdk/ontology/objects.ts",
+      "sha256": "c0966003f842d67257633b4549c20634564a340a55c3ae445309b241395c56f0"
+    },
+    {
+      "path": "sdk/ontology/objects/AllocationIntent.ts",
+      "sha256": "1d929078398eaf0124523d31c2502de44aae1c2852333979032aeed947751004"
+    },
+    {
+      "path": "sdk/ontology/objects/DisplacementEvent.ts",
+      "sha256": "07865c8e7c9cd9a946cdf1bce3e286cc48b10635e429a75a881e1f781b46e7fb"
+    },
+    {
+      "path": "sdk/ontology/objects/GovernanceDecision.ts",
+      "sha256": "679b4cdce35582bc399c28327808b49df28bb651666e8a1e3380849c7d4834d2"
+    },
+    {
+      "path": "sdk/ontology/objects/MaintainerShinsha.ts",
+      "sha256": "547c09316c515df7daf9d54e143a071932f0f6ca8e229146823a0ecead3891e0"
+    },
+    {
+      "path": "sdk/ontology/objects/RailDispatchPlan.ts",
+      "sha256": "a2048885812c08e4a7163438491ddaca17843215562cff876f0028e484ec79c4"
+    },
+    {
+      "path": "sdk/ontology/objects/SustenanceEnvelope.ts",
+      "sha256": "83612f3722b6fd8d49263e000bb2dc21dce20fccd99dbeb1cdf16a6bb6da6870"
+    },
+    {
+      "path": "sdk/ontology/queries.ts",
+      "sha256": "8e609bb71c20b858c77f0e9f90bb1319db8477b13f9f965f1a1e18524bf50881"
+    }
+  ]
+}
