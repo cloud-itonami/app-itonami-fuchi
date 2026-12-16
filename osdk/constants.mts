@@ -2,9 +2,31 @@ export const REPO_FULL_NAME = "cloud-itonami/app-itonami-fuchi" as const;
 export const ONTOLOGY_RID = "ri.ontology.main.ontology.cloud-itonami-app-itonami-fuchi-v1" as const;
 export const ONTOLOGY_NAMESPACE = "cloud.itonami.fuchisustenanceallocator" as const;
 export const ONTOLOGY_API_NAME = "cloudItonamiAppItonamiFuchi" as const;
-export const ONTOLOGY_DISPLAY_NAME = "Fuchi Maintainer Sustenance Allocator" as const;
-export const ONTOLOGY_SUMMARY = "Governed ontology for the fuchi (扶持) redistribution organ that computes and routes in-kind sustenance, commons-asset access, and tooling/compute plans to maintainers (信者) of the Tamaki artificial orga" as const;
-export const INTERFACE_API_NAME = "DomainGovernedArtifact" as const;
+export const ONTOLOGY_DISPLAY_NAME = "Fuchi Sustenance Allocation Ontology" as const;
+export const ONTOLOGY_SUMMARY = "Governed ontology for the Fuchi maintainer sustenance allocator, modeling in-kind allocation plans, rail dispatches, displacement events, and governance decisions across the Tamaki organism." as const;
+export const INTERFACE_API_NAME = "gov.DomainGovernedArtifact" as const;
+export const CROSS_ONTOLOGY_MODE = true as const;
+export const ONTOLOGY_VERIFICATION_STATE = "hypothesis" as const;
+export const CANONICAL_PARENT_OBJECT = "oac.SekaiShushuDomain" as const;
+export const CANONICAL_PARENT_INTERFACE = "gov.DomainGovernedArtifact" as const;
+export const IMPORTED_ONTOLOGY_REFS = ["west-manifest.governance-core (gov.DomainGovernedArtifact, gov.RepositoryAnchor)","itonami.oac.keisan.shushu (oac.SekaiShushuDomain)"] as const;
+export const CROSS_ONTOLOGY_LINKS = [
+  {
+    "apiName": "fuchiSustenanceAllocatorToRepositoryAnchor",
+    "fromObject": "SustenanceAllocationPlan",
+    "targetObject": "gov.RepositoryAnchor",
+    "targetOntology": "west-manifest.governance-core",
+    "foreignKey": "repositoryAnchorId"
+  },
+  {
+    "apiName": "fuchiSustenanceAllocatorToCanonicalParent",
+    "fromObject": "SustenanceAllocationPlan",
+    "targetObject": "oac.SekaiShushuDomain",
+    "targetOntology": "itonami.oac.keisan.shushu",
+    "foreignKey": "canonicalTargetId"
+  }
+] as const;
+export const MD_DOCS_INDEXED = 6 as const;
 export const SDK_PACKAGE_NAME = "@itonami/fuchi-sustenance-allocator-osdk/1" as const;
 export const GREEN_CROSS_ADR = "ADR-2608130100" as const;
 export const CREDENTIAL_CARDS_ADR = "ADR-0093" as const;
@@ -17,24 +39,20 @@ export const GOVERNANCE_STATUSES = ["admitted", "passed", "recorded", "blocked"]
 export type GovernanceStatus = (typeof GOVERNANCE_STATUSES)[number];
 
 export const OBJECT_TYPE_PRIMARY_KEYS = {
-  "MaintainerShinsha": "entityId",
-  "SustenanceEnvelope": "entityId",
-  "RailDispatchPlan": "entityId",
+  "SustenanceAllocationPlan": "entityId",
+  "RailDispatch": "entityId",
   "DisplacementEvent": "entityId",
-  "AllocationIntent": "entityId",
-  "GovernanceDecision": "entityId"
+  "GovernanceDecision": "entityId",
+  "SustenanceEnvelope": "entityId",
+  "RoutingPlan": "entityId"
 } as const;
 export const ACTION_BINDINGS = {
-  "enroll-shinsha": {
-    "objectType": "MaintainerShinsha",
+  "compute-allocation-plan": {
+    "objectType": "SustenanceAllocationPlan",
     "primaryKey": "entityId"
   },
-  "issue-sustenance-envelope": {
-    "objectType": "SustenanceEnvelope",
-    "primaryKey": "entityId"
-  },
-  "dispatch-rail-plan": {
-    "objectType": "RailDispatchPlan",
+  "dispatch-via-rail": {
+    "objectType": "RailDispatch",
     "primaryKey": "entityId"
   },
   "record-displacement-event": {
@@ -45,8 +63,8 @@ export const ACTION_BINDINGS = {
     "objectType": "GovernanceDecision",
     "primaryKey": "entityId"
   },
-  "submit-allocation-intent": {
-    "objectType": "AllocationIntent",
+  "provision-sustenance-envelope": {
+    "objectType": "SustenanceEnvelope",
     "primaryKey": "entityId"
   }
 } as const;

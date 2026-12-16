@@ -11,14 +11,20 @@ import { $osdkMetadata } from '../../OntologyMetadata.js';
 export namespace approveGovernanceDecision {
   // Represents the definition of the parameters for the action
   export type ParamsDefinition = {
+    canonicalTargetId: {
+      displayName: 'CanonicalTargetId';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
+    };
     createdAt: {
       displayName: 'CreatedAt';
       multiplicity: false;
       nullable: false;
       type: 'timestamp';
     };
-    decisionTimestamp: {
-      displayName: 'DecisionTimestamp';
+    decidedAt: {
+      displayName: 'DecidedAt';
       multiplicity: false;
       nullable: false;
       type: 'timestamp';
@@ -28,12 +34,6 @@ export namespace approveGovernanceDecision {
       multiplicity: false;
       nullable: false;
       type: 'string';
-    };
-    disclosureAttested: {
-      displayName: 'DisclosureAttested';
-      multiplicity: false;
-      nullable: false;
-      type: 'boolean';
     };
     egressPermitted: {
       displayName: 'EgressPermitted';
@@ -59,6 +59,24 @@ export namespace approveGovernanceDecision {
       nullable: false;
       type: 'string';
     };
+    ontologyVerificationState: {
+      displayName: 'OntologyVerificationState';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
+    };
+    repositoryAnchorId: {
+      displayName: 'RepositoryAnchorId';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
+    };
+    signatureCount: {
+      displayName: 'SignatureCount';
+      multiplicity: false;
+      nullable: false;
+      type: 'integer';
+    };
     updatedAt: {
       displayName: 'UpdatedAt';
       multiplicity: false;
@@ -71,25 +89,19 @@ export namespace approveGovernanceDecision {
       nullable: false;
       type: 'string';
     };
-    voteCount: {
-      displayName: 'VoteCount';
-      multiplicity: false;
-      nullable: true;
-      type: 'integer';
-    };
   };
 
   /**
-   * Record a governance decision to approve or reject a pending allocation, displacement, or rail dispatch.
+   * Records a governance decision with execution-mode gate, collects maintainer signatures, and sets the egress posture flag.
    */
   export interface Params {
+    readonly canonicalTargetId?: ActionParam.PrimitiveType<'string'> | null;
+
     readonly createdAt: ActionParam.PrimitiveType<'timestamp'>;
 
-    readonly decisionTimestamp: ActionParam.PrimitiveType<'timestamp'>;
+    readonly decidedAt: ActionParam.PrimitiveType<'timestamp'>;
 
     readonly decisionType: ActionParam.PrimitiveType<'string'>;
-
-    readonly disclosureAttested: ActionParam.PrimitiveType<'boolean'>;
 
     readonly egressPermitted: ActionParam.PrimitiveType<'boolean'>;
 
@@ -99,17 +111,21 @@ export namespace approveGovernanceDecision {
 
     readonly governanceStatus: ActionParam.PrimitiveType<'string'>;
 
+    readonly ontologyVerificationState?: ActionParam.PrimitiveType<'string'> | null;
+
+    readonly repositoryAnchorId?: ActionParam.PrimitiveType<'string'> | null;
+
+    readonly signatureCount: ActionParam.PrimitiveType<'integer'>;
+
     readonly updatedAt?: ActionParam.PrimitiveType<'timestamp'> | null;
 
     readonly validationDigest: ActionParam.PrimitiveType<'string'>;
-
-    readonly voteCount?: ActionParam.PrimitiveType<'integer'> | null;
   }
 
   // Represents a fqn of the action
   export interface Signatures {
     /**
-     * Record a governance decision to approve or reject a pending allocation, displacement, or rail dispatch.
+     * Records a governance decision with execution-mode gate, collects maintainer signatures, and sets the egress posture flag.
      */
     applyAction<OP extends ApplyActionOptions>(
       args: approveGovernanceDecision.Params,
@@ -124,28 +140,30 @@ export namespace approveGovernanceDecision {
 }
 
 /**
- * Record a governance decision to approve or reject a pending allocation, displacement, or rail dispatch.
+ * Records a governance decision with execution-mode gate, collects maintainer signatures, and sets the egress posture flag.
  *
  * **Note on null values:** _For optional parameters, explicitly providing a null value instead of undefined
  * can change the behavior of the applied action. If prefills are configured, null prevents them
  * from being applied. If a parameter modifies an object's property, null will clear the data from
  * the object, whereas undefined would not modify that property._
+ * @param {ActionParam.PrimitiveType<"string">} [canonicalTargetId]
  * @param {ActionParam.PrimitiveType<"timestamp">} createdAt
- * @param {ActionParam.PrimitiveType<"timestamp">} decisionTimestamp
+ * @param {ActionParam.PrimitiveType<"timestamp">} decidedAt
  * @param {ActionParam.PrimitiveType<"string">} decisionType
- * @param {ActionParam.PrimitiveType<"boolean">} disclosureAttested
  * @param {ActionParam.PrimitiveType<"boolean">} egressPermitted
  * @param {ActionParam.PrimitiveType<"string">} entityId
  * @param {ActionParam.PrimitiveType<"string">} executionMode
  * @param {ActionParam.PrimitiveType<"string">} governanceStatus
+ * @param {ActionParam.PrimitiveType<"string">} [ontologyVerificationState]
+ * @param {ActionParam.PrimitiveType<"string">} [repositoryAnchorId]
+ * @param {ActionParam.PrimitiveType<"integer">} signatureCount
  * @param {ActionParam.PrimitiveType<"timestamp">} [updatedAt]
  * @param {ActionParam.PrimitiveType<"string">} validationDigest
- * @param {ActionParam.PrimitiveType<"integer">} [voteCount]
  */
 export interface approveGovernanceDecision extends ActionDefinition<approveGovernanceDecision.Signatures> {
   __DefinitionMetadata?: {
     apiName: 'approveGovernanceDecision';
-    description: 'Record a governance decision to approve or reject a pending allocation, displacement, or rail dispatch.';
+    description: 'Records a governance decision with execution-mode gate, collects maintainer signatures, and sets the egress posture flag.';
     displayName: 'Approve Governance Decision';
     modifiedEntities: {
       GovernanceDecision: {

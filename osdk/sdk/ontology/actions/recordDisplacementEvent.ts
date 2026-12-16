@@ -11,17 +11,17 @@ import { $osdkMetadata } from '../../OntologyMetadata.js';
 export namespace recordDisplacementEvent {
   // Represents the definition of the parameters for the action
   export type ParamsDefinition = {
+    canonicalTargetId: {
+      displayName: 'CanonicalTargetId';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
+    };
     createdAt: {
       displayName: 'CreatedAt';
       multiplicity: false;
       nullable: false;
       type: 'timestamp';
-    };
-    displacementType: {
-      displayName: 'DisplacementType';
-      multiplicity: false;
-      nullable: false;
-      type: 'string';
     };
     egressPermitted: {
       displayName: 'EgressPermitted';
@@ -35,17 +35,17 @@ export namespace recordDisplacementEvent {
       nullable: false;
       type: 'string';
     };
+    eventCategory: {
+      displayName: 'EventCategory';
+      multiplicity: false;
+      nullable: false;
+      type: 'string';
+    };
     executionMode: {
       displayName: 'ExecutionMode';
       multiplicity: false;
       nullable: false;
       type: 'string';
-    };
-    governanceApproved: {
-      displayName: 'GovernanceApproved';
-      multiplicity: false;
-      nullable: true;
-      type: 'boolean';
     };
     governanceStatus: {
       displayName: 'GovernanceStatus';
@@ -53,11 +53,29 @@ export namespace recordDisplacementEvent {
       nullable: false;
       type: 'string';
     };
-    occurredTimestamp: {
-      displayName: 'OccurredTimestamp';
+    occurredAt: {
+      displayName: 'OccurredAt';
+      multiplicity: false;
+      nullable: true;
+      type: 'timestamp';
+    };
+    ontologyVerificationState: {
+      displayName: 'OntologyVerificationState';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
+    };
+    priorityStackRank: {
+      displayName: 'PriorityStackRank';
       multiplicity: false;
       nullable: false;
-      type: 'timestamp';
+      type: 'integer';
+    };
+    repositoryAnchorId: {
+      displayName: 'RepositoryAnchorId';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
     };
     tenureScore: {
       displayName: 'TenureScore';
@@ -80,24 +98,30 @@ export namespace recordDisplacementEvent {
   };
 
   /**
-   * Record a displacement event for a maintainer, computing tenure score and flagging for governance review.
+   * Records a displacement event (enrollment, tenure shift, or L0 priority change) and updates the priority stack accordingly.
    */
   export interface Params {
-    readonly createdAt: ActionParam.PrimitiveType<'timestamp'>;
+    readonly canonicalTargetId?: ActionParam.PrimitiveType<'string'> | null;
 
-    readonly displacementType: ActionParam.PrimitiveType<'string'>;
+    readonly createdAt: ActionParam.PrimitiveType<'timestamp'>;
 
     readonly egressPermitted: ActionParam.PrimitiveType<'boolean'>;
 
     readonly entityId: ActionParam.PrimitiveType<'string'>;
 
-    readonly executionMode: ActionParam.PrimitiveType<'string'>;
+    readonly eventCategory: ActionParam.PrimitiveType<'string'>;
 
-    readonly governanceApproved?: ActionParam.PrimitiveType<'boolean'> | null;
+    readonly executionMode: ActionParam.PrimitiveType<'string'>;
 
     readonly governanceStatus: ActionParam.PrimitiveType<'string'>;
 
-    readonly occurredTimestamp: ActionParam.PrimitiveType<'timestamp'>;
+    readonly occurredAt?: ActionParam.PrimitiveType<'timestamp'> | null;
+
+    readonly ontologyVerificationState?: ActionParam.PrimitiveType<'string'> | null;
+
+    readonly priorityStackRank: ActionParam.PrimitiveType<'integer'>;
+
+    readonly repositoryAnchorId?: ActionParam.PrimitiveType<'string'> | null;
 
     readonly tenureScore: ActionParam.PrimitiveType<'double'>;
 
@@ -109,7 +133,7 @@ export namespace recordDisplacementEvent {
   // Represents a fqn of the action
   export interface Signatures {
     /**
-     * Record a displacement event for a maintainer, computing tenure score and flagging for governance review.
+     * Records a displacement event (enrollment, tenure shift, or L0 priority change) and updates the priority stack accordingly.
      */
     applyAction<OP extends ApplyActionOptions>(
       args: recordDisplacementEvent.Params,
@@ -124,20 +148,23 @@ export namespace recordDisplacementEvent {
 }
 
 /**
- * Record a displacement event for a maintainer, computing tenure score and flagging for governance review.
+ * Records a displacement event (enrollment, tenure shift, or L0 priority change) and updates the priority stack accordingly.
  *
  * **Note on null values:** _For optional parameters, explicitly providing a null value instead of undefined
  * can change the behavior of the applied action. If prefills are configured, null prevents them
  * from being applied. If a parameter modifies an object's property, null will clear the data from
  * the object, whereas undefined would not modify that property._
+ * @param {ActionParam.PrimitiveType<"string">} [canonicalTargetId]
  * @param {ActionParam.PrimitiveType<"timestamp">} createdAt
- * @param {ActionParam.PrimitiveType<"string">} displacementType
  * @param {ActionParam.PrimitiveType<"boolean">} egressPermitted
  * @param {ActionParam.PrimitiveType<"string">} entityId
+ * @param {ActionParam.PrimitiveType<"string">} eventCategory
  * @param {ActionParam.PrimitiveType<"string">} executionMode
- * @param {ActionParam.PrimitiveType<"boolean">} [governanceApproved]
  * @param {ActionParam.PrimitiveType<"string">} governanceStatus
- * @param {ActionParam.PrimitiveType<"timestamp">} occurredTimestamp
+ * @param {ActionParam.PrimitiveType<"timestamp">} [occurredAt]
+ * @param {ActionParam.PrimitiveType<"string">} [ontologyVerificationState]
+ * @param {ActionParam.PrimitiveType<"integer">} priorityStackRank
+ * @param {ActionParam.PrimitiveType<"string">} [repositoryAnchorId]
  * @param {ActionParam.PrimitiveType<"double">} tenureScore
  * @param {ActionParam.PrimitiveType<"timestamp">} [updatedAt]
  * @param {ActionParam.PrimitiveType<"string">} validationDigest
@@ -145,7 +172,7 @@ export namespace recordDisplacementEvent {
 export interface recordDisplacementEvent extends ActionDefinition<recordDisplacementEvent.Signatures> {
   __DefinitionMetadata?: {
     apiName: 'recordDisplacementEvent';
-    description: 'Record a displacement event for a maintainer, computing tenure score and flagging for governance review.';
+    description: 'Records a displacement event (enrollment, tenure shift, or L0 priority change) and updates the priority stack accordingly.';
     displayName: 'Record Displacement Event';
     modifiedEntities: {
       DisplacementEvent: {

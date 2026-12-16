@@ -1,10 +1,9 @@
 export {
   approveGovernanceDecision,
-  dispatchRailPlan,
-  enrollShinsha,
-  issueSustenanceEnvelope,
+  computeAllocationPlan,
+  dispatchViaRail,
+  provisionSustenanceEnvelope,
   recordDisplacementEvent,
-  submitAllocationIntent,
 } from './ontology/actions.js';
 export * as $Actions from './ontology/actions.js';
 export {} from './ontology/agents.js';
@@ -12,11 +11,13 @@ export * as $Agents from './ontology/agents.js';
 export { DomainGovernedArtifact } from './ontology/interfaces.js';
 export * as $Interfaces from './ontology/interfaces.js';
 export {
-  AllocationIntent,
   DisplacementEvent,
+  RepositoryAnchor,
   GovernanceDecision,
-  MaintainerShinsha,
-  RailDispatchPlan,
+  SekaiShushuDomain,
+  RailDispatch,
+  RoutingPlan,
+  SustenanceAllocationPlan,
   SustenanceEnvelope,
 } from './ontology/objects.js';
 export * as $Objects from './ontology/objects.js';

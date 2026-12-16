@@ -2,7 +2,7 @@
   "actionTypes": {
     "approve-governance-decision": {
       "apiName": "approve-governance-decision",
-      "description": "Record a governance decision to approve or reject a pending allocation, displacement, or rail dispatch.",
+      "description": "Records a governance decision with execution-mode gate, collects maintainer signatures, and sets the egress posture flag.",
       "displayName": "Approve Governance Decision",
       "operations": [
         {
@@ -11,6 +11,15 @@
         }
       ],
       "parameters": {
+        "canonicalTargetId": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "CanonicalTargetId",
+          "required": false,
+          "typeClasses": []
+        },
         "createdAt": {
           "dataType": {
             "type": "timestamp"
@@ -20,12 +29,12 @@
           "required": true,
           "typeClasses": []
         },
-        "decisionTimestamp": {
+        "decidedAt": {
           "dataType": {
             "type": "timestamp"
           },
           "description": "",
-          "displayName": "DecisionTimestamp",
+          "displayName": "DecidedAt",
           "required": true,
           "typeClasses": []
         },
@@ -38,15 +47,6 @@
           "required": true,
           "typeClasses": []
         },
-        "disclosureAttested": {
-          "dataType": {
-            "type": "boolean"
-          },
-          "description": "",
-          "displayName": "DisclosureAttested",
-          "required": true,
-          "typeClasses": []
-        },
         "egressPermitted": {
           "dataType": {
             "type": "boolean"
@@ -126,6 +126,33 @@
               }
             }
           }
+        },
+        "ontologyVerificationState": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "OntologyVerificationState",
+          "required": false,
+          "typeClasses": []
+        },
+        "repositoryAnchorId": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "RepositoryAnchorId",
+          "required": false,
+          "typeClasses": []
+        },
+        "signatureCount": {
+          "dataType": {
+            "type": "integer"
+          },
+          "description": "",
+          "displayName": "SignatureCount",
+          "required": true,
+          "typeClasses": []
         },
         "updatedAt": {
           "dataType": {
@@ -144,46 +171,55 @@
           "displayName": "ValidationDigest",
           "required": true,
           "typeClasses": []
-        },
-        "voteCount": {
-          "dataType": {
-            "type": "integer"
-          },
-          "description": "",
-          "displayName": "VoteCount",
-          "required": false,
-          "typeClasses": []
         }
       },
       "rid": "ri.action.approve-governance-decision",
       "status": "ACTIVE"
     },
-    "dispatch-rail-plan": {
-      "apiName": "dispatch-rail-plan",
-      "description": "Create or update a rail dispatch plan to route resources along a named rail (hikari, murakumo, warifu, mitsuho, care-iyashi, okaimono, housing-commons).",
-      "displayName": "Dispatch Rail Plan",
+    "compute-allocation-plan": {
+      "apiName": "compute-allocation-plan",
+      "description": "Computes a new dry-run in-kind allocation plan for a maintainer cohort based on priority stack rank, tenure scores, and available rail capacity.",
+      "displayName": "Compute Allocation Plan",
       "operations": [
         {
-          "objectTypeApiName": "RailDispatchPlan",
+          "objectTypeApiName": "SustenanceAllocationPlan",
           "type": "createObject"
         }
       ],
       "parameters": {
+        "canonicalTargetId": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "CanonicalTargetId",
+          "required": false,
+          "typeClasses": []
+        },
+        "cohortSize": {
+          "dataType": {
+            "type": "integer"
+          },
+          "description": "",
+          "displayName": "CohortSize",
+          "required": true,
+          "typeClasses": []
+        },
+        "computeAllocationRatio": {
+          "dataType": {
+            "type": "double"
+          },
+          "description": "",
+          "displayName": "ComputeAllocationRatio",
+          "required": false,
+          "typeClasses": []
+        },
         "createdAt": {
           "dataType": {
             "type": "timestamp"
           },
           "description": "",
           "displayName": "CreatedAt",
-          "required": true,
-          "typeClasses": []
-        },
-        "dispatchTimestamp": {
-          "dataType": {
-            "type": "timestamp"
-          },
-          "description": "",
-          "displayName": "DispatchTimestamp",
           "required": true,
           "typeClasses": []
         },
@@ -267,22 +303,216 @@
             }
           }
         },
-        "offlineReady": {
+        "isDryRun": {
           "dataType": {
             "type": "boolean"
           },
           "description": "",
-          "displayName": "OfflineReady",
+          "displayName": "IsDryRun",
           "required": false,
           "typeClasses": []
         },
-        "priorityRank": {
+        "ontologyVerificationState": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "OntologyVerificationState",
+          "required": false,
+          "typeClasses": []
+        },
+        "planDigest": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "PlanDigest",
+          "required": true,
+          "typeClasses": []
+        },
+        "repositoryAnchorId": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "RepositoryAnchorId",
+          "required": false,
+          "typeClasses": []
+        },
+        "totalSustenanceUnits": {
+          "dataType": {
+            "type": "double"
+          },
+          "description": "",
+          "displayName": "TotalSustenanceUnits",
+          "required": true,
+          "typeClasses": []
+        },
+        "updatedAt": {
+          "dataType": {
+            "type": "timestamp"
+          },
+          "description": "",
+          "displayName": "UpdatedAt",
+          "required": false,
+          "typeClasses": []
+        },
+        "validationDigest": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "ValidationDigest",
+          "required": true,
+          "typeClasses": []
+        }
+      },
+      "rid": "ri.action.compute-allocation-plan",
+      "status": "ACTIVE"
+    },
+    "dispatch-via-rail": {
+      "apiName": "dispatch-via-rail",
+      "description": "Routes a validated allocation plan through a named rail dispatch channel, checking operational status and capacity before dispatch.",
+      "displayName": "Dispatch via Rail",
+      "operations": [
+        {
+          "objectTypeApiName": "RailDispatch",
+          "type": "createObject"
+        }
+      ],
+      "parameters": {
+        "canonicalTargetId": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "CanonicalTargetId",
+          "required": false,
+          "typeClasses": []
+        },
+        "createdAt": {
+          "dataType": {
+            "type": "timestamp"
+          },
+          "description": "",
+          "displayName": "CreatedAt",
+          "required": true,
+          "typeClasses": []
+        },
+        "dispatchCapacity": {
           "dataType": {
             "type": "integer"
           },
           "description": "",
-          "displayName": "PriorityRank",
+          "displayName": "DispatchCapacity",
           "required": true,
+          "typeClasses": []
+        },
+        "egressPermitted": {
+          "dataType": {
+            "type": "boolean"
+          },
+          "description": "",
+          "displayName": "EgressPermitted",
+          "required": true,
+          "typeClasses": []
+        },
+        "entityId": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "EntityId",
+          "required": true,
+          "typeClasses": []
+        },
+        "executionMode": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "ExecutionMode",
+          "required": true,
+          "typeClasses": [],
+          "validation": {
+            "defaultValidation": {
+              "allowedValues": {
+                "options": [
+                  {
+                    "displayName": "VALIDATE_ONLY",
+                    "value": "VALIDATE_ONLY"
+                  },
+                  {
+                    "displayName": "VALIDATE_AND_EXECUTE",
+                    "value": "VALIDATE_AND_EXECUTE"
+                  }
+                ],
+                "otherValuesAllowed": false,
+                "type": "oneOf"
+              }
+            }
+          }
+        },
+        "governanceStatus": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "GovernanceStatus",
+          "required": true,
+          "typeClasses": [],
+          "validation": {
+            "defaultValidation": {
+              "allowedValues": {
+                "options": [
+                  {
+                    "displayName": "admitted",
+                    "value": "admitted"
+                  },
+                  {
+                    "displayName": "passed",
+                    "value": "passed"
+                  },
+                  {
+                    "displayName": "recorded",
+                    "value": "recorded"
+                  },
+                  {
+                    "displayName": "blocked",
+                    "value": "blocked"
+                  }
+                ],
+                "otherValuesAllowed": false,
+                "type": "oneOf"
+              }
+            }
+          }
+        },
+        "isOperational": {
+          "dataType": {
+            "type": "boolean"
+          },
+          "description": "",
+          "displayName": "IsOperational",
+          "required": true,
+          "typeClasses": []
+        },
+        "lastHealthCheck": {
+          "dataType": {
+            "type": "timestamp"
+          },
+          "description": "",
+          "displayName": "LastHealthCheck",
+          "required": false,
+          "typeClasses": []
+        },
+        "ontologyVerificationState": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "OntologyVerificationState",
+          "required": false,
           "typeClasses": []
         },
         "railName": {
@@ -294,162 +524,13 @@
           "required": true,
           "typeClasses": []
         },
-        "updatedAt": {
+        "repositoryAnchorId": {
           "dataType": {
-            "type": "timestamp"
+            "type": "string"
           },
           "description": "",
-          "displayName": "UpdatedAt",
+          "displayName": "RepositoryAnchorId",
           "required": false,
-          "typeClasses": []
-        },
-        "validationDigest": {
-          "dataType": {
-            "type": "string"
-          },
-          "description": "",
-          "displayName": "ValidationDigest",
-          "required": true,
-          "typeClasses": []
-        }
-      },
-      "rid": "ri.action.dispatch-rail-plan",
-      "status": "ACTIVE"
-    },
-    "enroll-shinsha": {
-      "apiName": "enroll-shinsha",
-      "description": "Enroll a new maintainer (信者) into the fuchi allocation pool, creating a maintainer record with initial eligibility flags.",
-      "displayName": "Enroll Maintainer",
-      "operations": [
-        {
-          "objectTypeApiName": "MaintainerShinsha",
-          "type": "createObject"
-        }
-      ],
-      "parameters": {
-        "activeStatus": {
-          "dataType": {
-            "type": "boolean"
-          },
-          "description": "",
-          "displayName": "ActiveStatus",
-          "required": false,
-          "typeClasses": []
-        },
-        "actorDomain": {
-          "dataType": {
-            "type": "string"
-          },
-          "description": "",
-          "displayName": "ActorDomain",
-          "required": true,
-          "typeClasses": []
-        },
-        "createdAt": {
-          "dataType": {
-            "type": "timestamp"
-          },
-          "description": "",
-          "displayName": "CreatedAt",
-          "required": true,
-          "typeClasses": []
-        },
-        "egressPermitted": {
-          "dataType": {
-            "type": "boolean"
-          },
-          "description": "",
-          "displayName": "EgressPermitted",
-          "required": true,
-          "typeClasses": []
-        },
-        "enrollmentTimestamp": {
-          "dataType": {
-            "type": "timestamp"
-          },
-          "description": "",
-          "displayName": "EnrollmentTimestamp",
-          "required": true,
-          "typeClasses": []
-        },
-        "entityId": {
-          "dataType": {
-            "type": "string"
-          },
-          "description": "",
-          "displayName": "EntityId",
-          "required": true,
-          "typeClasses": []
-        },
-        "executionMode": {
-          "dataType": {
-            "type": "string"
-          },
-          "description": "",
-          "displayName": "ExecutionMode",
-          "required": true,
-          "typeClasses": [],
-          "validation": {
-            "defaultValidation": {
-              "allowedValues": {
-                "options": [
-                  {
-                    "displayName": "VALIDATE_ONLY",
-                    "value": "VALIDATE_ONLY"
-                  },
-                  {
-                    "displayName": "VALIDATE_AND_EXECUTE",
-                    "value": "VALIDATE_AND_EXECUTE"
-                  }
-                ],
-                "otherValuesAllowed": false,
-                "type": "oneOf"
-              }
-            }
-          }
-        },
-        "governanceStatus": {
-          "dataType": {
-            "type": "string"
-          },
-          "description": "",
-          "displayName": "GovernanceStatus",
-          "required": true,
-          "typeClasses": [],
-          "validation": {
-            "defaultValidation": {
-              "allowedValues": {
-                "options": [
-                  {
-                    "displayName": "admitted",
-                    "value": "admitted"
-                  },
-                  {
-                    "displayName": "passed",
-                    "value": "passed"
-                  },
-                  {
-                    "displayName": "recorded",
-                    "value": "recorded"
-                  },
-                  {
-                    "displayName": "blocked",
-                    "value": "blocked"
-                  }
-                ],
-                "otherValuesAllowed": false,
-                "type": "oneOf"
-              }
-            }
-          }
-        },
-        "shinshaName": {
-          "dataType": {
-            "type": "string"
-          },
-          "description": "",
-          "displayName": "ShinshaName",
-          "required": true,
           "typeClasses": []
         },
         "updatedAt": {
@@ -471,13 +552,13 @@
           "typeClasses": []
         }
       },
-      "rid": "ri.action.enroll-shinsha",
+      "rid": "ri.action.dispatch-via-rail",
       "status": "ACTIVE"
     },
-    "issue-sustenance-envelope": {
-      "apiName": "issue-sustenance-envelope",
-      "description": "Issue a new in-kind sustenance envelope (扶持米) as a dry-run allocation plan for a maintainer.",
-      "displayName": "Issue Sustenance Envelope",
+    "provision-sustenance-envelope": {
+      "apiName": "provision-sustenance-envelope",
+      "description": "Provisions a sustenance envelope to a maintainer, transitioning it from issued to provisioned state with audit ledger entry.",
+      "displayName": "Provision Sustenance Envelope",
       "operations": [
         {
           "objectTypeApiName": "SustenanceEnvelope",
@@ -485,13 +566,13 @@
         }
       ],
       "parameters": {
-        "allocationAmount": {
+        "canonicalTargetId": {
           "dataType": {
-            "type": "double"
+            "type": "string"
           },
           "description": "",
-          "displayName": "AllocationAmount",
-          "required": true,
+          "displayName": "CanonicalTargetId",
+          "required": false,
           "typeClasses": []
         },
         "createdAt": {
@@ -501,15 +582,6 @@
           "description": "",
           "displayName": "CreatedAt",
           "required": true,
-          "typeClasses": []
-        },
-        "dryRunStatus": {
-          "dataType": {
-            "type": "boolean"
-          },
-          "description": "",
-          "displayName": "DryRunStatus",
-          "required": false,
           "typeClasses": []
         },
         "egressPermitted": {
@@ -601,13 +673,49 @@
             }
           }
         },
-        "issuedTimestamp": {
+        "isProvisioned": {
+          "dataType": {
+            "type": "boolean"
+          },
+          "description": "",
+          "displayName": "IsProvisioned",
+          "required": true,
+          "typeClasses": []
+        },
+        "issuedAt": {
           "dataType": {
             "type": "timestamp"
           },
           "description": "",
-          "displayName": "IssuedTimestamp",
+          "displayName": "IssuedAt",
+          "required": false,
+          "typeClasses": []
+        },
+        "ontologyVerificationState": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "OntologyVerificationState",
+          "required": false,
+          "typeClasses": []
+        },
+        "quantityUnits": {
+          "dataType": {
+            "type": "double"
+          },
+          "description": "",
+          "displayName": "QuantityUnits",
           "required": true,
+          "typeClasses": []
+        },
+        "repositoryAnchorId": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "RepositoryAnchorId",
+          "required": false,
           "typeClasses": []
         },
         "updatedAt": {
@@ -629,12 +737,12 @@
           "typeClasses": []
         }
       },
-      "rid": "ri.action.issue-sustenance-envelope",
+      "rid": "ri.action.provision-sustenance-envelope",
       "status": "ACTIVE"
     },
     "record-displacement-event": {
       "apiName": "record-displacement-event",
-      "description": "Record a displacement event for a maintainer, computing tenure score and flagging for governance review.",
+      "description": "Records a displacement event (enrollment, tenure shift, or L0 priority change) and updates the priority stack accordingly.",
       "displayName": "Record Displacement Event",
       "operations": [
         {
@@ -643,21 +751,21 @@
         }
       ],
       "parameters": {
+        "canonicalTargetId": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "CanonicalTargetId",
+          "required": false,
+          "typeClasses": []
+        },
         "createdAt": {
           "dataType": {
             "type": "timestamp"
           },
           "description": "",
           "displayName": "CreatedAt",
-          "required": true,
-          "typeClasses": []
-        },
-        "displacementType": {
-          "dataType": {
-            "type": "string"
-          },
-          "description": "",
-          "displayName": "DisplacementType",
           "required": true,
           "typeClasses": []
         },
@@ -676,6 +784,15 @@
           },
           "description": "",
           "displayName": "EntityId",
+          "required": true,
+          "typeClasses": []
+        },
+        "eventCategory": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "EventCategory",
           "required": true,
           "typeClasses": []
         },
@@ -705,15 +822,6 @@
               }
             }
           }
-        },
-        "governanceApproved": {
-          "dataType": {
-            "type": "boolean"
-          },
-          "description": "",
-          "displayName": "GovernanceApproved",
-          "required": false,
-          "typeClasses": []
         },
         "governanceStatus": {
           "dataType": {
@@ -750,13 +858,40 @@
             }
           }
         },
-        "occurredTimestamp": {
+        "occurredAt": {
           "dataType": {
             "type": "timestamp"
           },
           "description": "",
-          "displayName": "OccurredTimestamp",
+          "displayName": "OccurredAt",
+          "required": false,
+          "typeClasses": []
+        },
+        "ontologyVerificationState": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "OntologyVerificationState",
+          "required": false,
+          "typeClasses": []
+        },
+        "priorityStackRank": {
+          "dataType": {
+            "type": "integer"
+          },
+          "description": "",
+          "displayName": "PriorityStackRank",
           "required": true,
+          "typeClasses": []
+        },
+        "repositoryAnchorId": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "RepositoryAnchorId",
+          "required": false,
           "typeClasses": []
         },
         "tenureScore": {
@@ -789,461 +924,113 @@
       },
       "rid": "ri.action.record-displacement-event",
       "status": "ACTIVE"
-    },
-    "submit-allocation-intent": {
-      "apiName": "submit-allocation-intent",
-      "description": "Submit a new allocation intent expressing a request for sustenance, compute, housing, tooling, or liquidity resources.",
-      "displayName": "Submit Allocation Intent",
-      "operations": [
-        {
-          "objectTypeApiName": "AllocationIntent",
-          "type": "createObject"
-        }
-      ],
-      "parameters": {
-        "createdAt": {
-          "dataType": {
-            "type": "timestamp"
-          },
-          "description": "",
-          "displayName": "CreatedAt",
-          "required": true,
-          "typeClasses": []
-        },
-        "egressPermitted": {
-          "dataType": {
-            "type": "boolean"
-          },
-          "description": "",
-          "displayName": "EgressPermitted",
-          "required": true,
-          "typeClasses": []
-        },
-        "entityId": {
-          "dataType": {
-            "type": "string"
-          },
-          "description": "",
-          "displayName": "EntityId",
-          "required": true,
-          "typeClasses": []
-        },
-        "executionMode": {
-          "dataType": {
-            "type": "string"
-          },
-          "description": "",
-          "displayName": "ExecutionMode",
-          "required": true,
-          "typeClasses": [],
-          "validation": {
-            "defaultValidation": {
-              "allowedValues": {
-                "options": [
-                  {
-                    "displayName": "VALIDATE_ONLY",
-                    "value": "VALIDATE_ONLY"
-                  },
-                  {
-                    "displayName": "VALIDATE_AND_EXECUTE",
-                    "value": "VALIDATE_AND_EXECUTE"
-                  }
-                ],
-                "otherValuesAllowed": false,
-                "type": "oneOf"
-              }
-            }
-          }
-        },
-        "fulfilledStatus": {
-          "dataType": {
-            "type": "boolean"
-          },
-          "description": "",
-          "displayName": "FulfilledStatus",
-          "required": false,
-          "typeClasses": []
-        },
-        "governanceStatus": {
-          "dataType": {
-            "type": "string"
-          },
-          "description": "",
-          "displayName": "GovernanceStatus",
-          "required": true,
-          "typeClasses": [],
-          "validation": {
-            "defaultValidation": {
-              "allowedValues": {
-                "options": [
-                  {
-                    "displayName": "admitted",
-                    "value": "admitted"
-                  },
-                  {
-                    "displayName": "passed",
-                    "value": "passed"
-                  },
-                  {
-                    "displayName": "recorded",
-                    "value": "recorded"
-                  },
-                  {
-                    "displayName": "blocked",
-                    "value": "blocked"
-                  }
-                ],
-                "otherValuesAllowed": false,
-                "type": "oneOf"
-              }
-            }
-          }
-        },
-        "intentCategory": {
-          "dataType": {
-            "type": "string"
-          },
-          "description": "",
-          "displayName": "IntentCategory",
-          "required": true,
-          "typeClasses": []
-        },
-        "requestedAmount": {
-          "dataType": {
-            "type": "double"
-          },
-          "description": "",
-          "displayName": "RequestedAmount",
-          "required": true,
-          "typeClasses": []
-        },
-        "submittedTimestamp": {
-          "dataType": {
-            "type": "timestamp"
-          },
-          "description": "",
-          "displayName": "SubmittedTimestamp",
-          "required": true,
-          "typeClasses": []
-        },
-        "updatedAt": {
-          "dataType": {
-            "type": "timestamp"
-          },
-          "description": "",
-          "displayName": "UpdatedAt",
-          "required": false,
-          "typeClasses": []
-        },
-        "validationDigest": {
-          "dataType": {
-            "type": "string"
-          },
-          "description": "",
-          "displayName": "ValidationDigest",
-          "required": true,
-          "typeClasses": []
-        }
-      },
-      "rid": "ri.action.submit-allocation-intent",
-      "status": "ACTIVE"
     }
   },
   "actionTypesFullMetadata": {},
   "interfaceTypes": {
-    "DomainGovernedArtifact": {
+    "gov.DomainGovernedArtifact": {
       "allExtendsInterfaces": [],
       "allLinks": {},
       "allProperties": {
-        "egressPermitted": {
-          "apiName": "egressPermitted",
+        "gov.egressPermitted": {
+          "apiName": "gov.egressPermitted",
           "dataType": {
             "type": "boolean"
           },
-          "description": "Green-Cross ADR-2608130100 egress posture (false by default).",
-          "displayName": "Egress Permitted",
+          "displayName": "gov.egressPermitted",
           "required": false,
-          "rid": "ri.interface.DomainGovernedArtifact.egressPermitted",
+          "rid": "ri.interface.gov.DomainGovernedArtifact.gov.egressPermitted",
           "typeClasses": []
         },
-        "executionMode": {
-          "apiName": "executionMode",
+        "gov.executionMode": {
+          "apiName": "gov.executionMode",
           "dataType": {
             "type": "string"
           },
-          "description": "Palantir OSDK governed execution mode.",
-          "displayName": "Execution Mode",
+          "displayName": "gov.executionMode",
           "required": false,
-          "rid": "ri.interface.DomainGovernedArtifact.executionMode",
+          "rid": "ri.interface.gov.DomainGovernedArtifact.gov.executionMode",
           "typeClasses": []
         },
-        "governanceStatus": {
-          "apiName": "governanceStatus",
+        "gov.governanceStatus": {
+          "apiName": "gov.governanceStatus",
           "dataType": {
             "type": "string"
           },
-          "description": "Fail-closed OSDK governance state.",
-          "displayName": "Governance Status",
+          "displayName": "gov.governanceStatus",
           "required": false,
-          "rid": "ri.interface.DomainGovernedArtifact.governanceStatus",
+          "rid": "ri.interface.gov.DomainGovernedArtifact.gov.governanceStatus",
           "typeClasses": []
         },
-        "validationDigest": {
-          "apiName": "validationDigest",
+        "gov.validationDigest": {
+          "apiName": "gov.validationDigest",
           "dataType": {
             "type": "string"
           },
-          "description": "SHA-256 digest binding VALIDATE_ONLY admission to VALIDATE_AND_EXECUTE.",
-          "displayName": "Validation Digest",
+          "displayName": "gov.validationDigest",
           "required": false,
-          "rid": "ri.interface.DomainGovernedArtifact.validationDigest",
+          "rid": "ri.interface.gov.DomainGovernedArtifact.gov.validationDigest",
           "typeClasses": []
         }
       },
       "allPropertiesV2": {},
-      "apiName": "DomainGovernedArtifact",
-      "description": "Common governed interface for cloud-itonami/app-itonami-fuchi under ADR-2608130100 and ADR-0093.",
+      "apiName": "gov.DomainGovernedArtifact",
+      "description": "Canonical governed artifact interface imported from west-manifest governance-core.",
       "displayName": "DomainGovernedArtifact",
       "extendsInterfaces": [],
       "implementedByObjectTypes": [],
       "links": {},
       "properties": {
-        "egressPermitted": {
-          "apiName": "egressPermitted",
+        "gov.egressPermitted": {
+          "apiName": "gov.egressPermitted",
           "dataType": {
             "type": "boolean"
           },
-          "description": "Green-Cross ADR-2608130100 egress posture (false by default).",
-          "displayName": "Egress Permitted",
+          "displayName": "gov.egressPermitted",
           "required": false,
-          "rid": "ri.interface.DomainGovernedArtifact.egressPermitted",
+          "rid": "ri.interface.gov.DomainGovernedArtifact.gov.egressPermitted",
           "typeClasses": []
         },
-        "executionMode": {
-          "apiName": "executionMode",
+        "gov.executionMode": {
+          "apiName": "gov.executionMode",
           "dataType": {
             "type": "string"
           },
-          "description": "Palantir OSDK governed execution mode.",
-          "displayName": "Execution Mode",
+          "displayName": "gov.executionMode",
           "required": false,
-          "rid": "ri.interface.DomainGovernedArtifact.executionMode",
+          "rid": "ri.interface.gov.DomainGovernedArtifact.gov.executionMode",
           "typeClasses": []
         },
-        "governanceStatus": {
-          "apiName": "governanceStatus",
+        "gov.governanceStatus": {
+          "apiName": "gov.governanceStatus",
           "dataType": {
             "type": "string"
           },
-          "description": "Fail-closed OSDK governance state.",
-          "displayName": "Governance Status",
+          "displayName": "gov.governanceStatus",
           "required": false,
-          "rid": "ri.interface.DomainGovernedArtifact.governanceStatus",
+          "rid": "ri.interface.gov.DomainGovernedArtifact.gov.governanceStatus",
           "typeClasses": []
         },
-        "validationDigest": {
-          "apiName": "validationDigest",
+        "gov.validationDigest": {
+          "apiName": "gov.validationDigest",
           "dataType": {
             "type": "string"
           },
-          "description": "SHA-256 digest binding VALIDATE_ONLY admission to VALIDATE_AND_EXECUTE.",
-          "displayName": "Validation Digest",
+          "displayName": "gov.validationDigest",
           "required": false,
-          "rid": "ri.interface.DomainGovernedArtifact.validationDigest",
+          "rid": "ri.interface.gov.DomainGovernedArtifact.gov.validationDigest",
           "typeClasses": []
         }
       },
       "propertiesV2": {},
-      "rid": "ri.interface.DomainGovernedArtifact"
+      "rid": "ri.interface.gov.DomainGovernedArtifact"
     }
   },
   "objectTypes": {
-    "AllocationIntent": {
-      "implementsInterfaces": [],
-      "implementsInterfaces2": {
-        "DomainGovernedArtifact": {
-          "actionTypes": {},
-          "links": {},
-          "properties": {},
-          "propertiesV2": {}
-        }
-      },
-      "linkTypes": [
-        {
-          "apiName": "dispatchPlans",
-          "cardinality": "MANY",
-          "displayName": "dispatchPlans",
-          "linkTypeRid": "ri.AllocationIntent.allocation-intent-rail-dispatch.RailDispatchPlan",
-          "objectTypeApiName": "RailDispatchPlan",
-          "status": "ACTIVE"
-        },
-        {
-          "apiName": "decision",
-          "cardinality": "ONE",
-          "displayName": "decision",
-          "foreignKeyPropertyApiName": "entityId",
-          "linkTypeRid": "ri.GovernanceDecision.governance-decision-allocation-intent.AllocationIntent",
-          "objectTypeApiName": "GovernanceDecision",
-          "status": "ACTIVE"
-        }
-      ],
-      "objectType": {
-        "aliases": [],
-        "apiName": "AllocationIntent",
-        "datasources": [],
-        "description": "A lexicon-governed intent record expressing what sustenance or resource allocation is requested or proposed for a maintainer or rail.",
-        "displayName": "Allocation Intent",
-        "icon": {
-          "color": "#2D72D2",
-          "name": "cube",
-          "type": "blueprint"
-        },
-        "pluralDisplayName": "",
-        "primaryKey": "entityId",
-        "properties": {
-          "createdAt": {
-            "dataType": {
-              "type": "timestamp"
-            },
-            "displayName": "CreatedAt",
-            "rid": "ri.AllocationIntent.createdAt",
-            "status": {
-              "type": "active"
-            },
-            "typeClasses": [],
-            "visibility": "NORMAL"
-          },
-          "egressPermitted": {
-            "dataType": {
-              "type": "boolean"
-            },
-            "displayName": "EgressPermitted",
-            "rid": "ri.AllocationIntent.egressPermitted",
-            "status": {
-              "type": "active"
-            },
-            "typeClasses": [],
-            "visibility": "NORMAL"
-          },
-          "entityId": {
-            "dataType": {
-              "type": "string"
-            },
-            "displayName": "EntityId",
-            "rid": "ri.AllocationIntent.entityId",
-            "status": {
-              "type": "active"
-            },
-            "typeClasses": [],
-            "visibility": "NORMAL"
-          },
-          "executionMode": {
-            "dataType": {
-              "type": "string"
-            },
-            "displayName": "ExecutionMode",
-            "rid": "ri.AllocationIntent.executionMode",
-            "status": {
-              "type": "active"
-            },
-            "typeClasses": [],
-            "visibility": "NORMAL"
-          },
-          "fulfilledStatus": {
-            "dataType": {
-              "type": "boolean"
-            },
-            "displayName": "FulfilledStatus",
-            "rid": "ri.AllocationIntent.fulfilledStatus",
-            "status": {
-              "type": "active"
-            },
-            "typeClasses": [],
-            "visibility": "NORMAL"
-          },
-          "governanceStatus": {
-            "dataType": {
-              "type": "string"
-            },
-            "displayName": "GovernanceStatus",
-            "rid": "ri.AllocationIntent.governanceStatus",
-            "status": {
-              "type": "active"
-            },
-            "typeClasses": [],
-            "visibility": "NORMAL"
-          },
-          "intentCategory": {
-            "dataType": {
-              "type": "string"
-            },
-            "displayName": "IntentCategory",
-            "rid": "ri.AllocationIntent.intentCategory",
-            "status": {
-              "type": "active"
-            },
-            "typeClasses": [],
-            "visibility": "NORMAL"
-          },
-          "requestedAmount": {
-            "dataType": {
-              "type": "double"
-            },
-            "displayName": "RequestedAmount",
-            "rid": "ri.AllocationIntent.requestedAmount",
-            "status": {
-              "type": "active"
-            },
-            "typeClasses": [],
-            "visibility": "NORMAL"
-          },
-          "submittedTimestamp": {
-            "dataType": {
-              "type": "timestamp"
-            },
-            "displayName": "SubmittedTimestamp",
-            "rid": "ri.AllocationIntent.submittedTimestamp",
-            "status": {
-              "type": "active"
-            },
-            "typeClasses": [],
-            "visibility": "NORMAL"
-          },
-          "updatedAt": {
-            "dataType": {
-              "type": "timestamp"
-            },
-            "displayName": "UpdatedAt",
-            "rid": "ri.AllocationIntent.updatedAt",
-            "status": {
-              "type": "active"
-            },
-            "typeClasses": [],
-            "visibility": "NORMAL"
-          },
-          "validationDigest": {
-            "dataType": {
-              "type": "string"
-            },
-            "displayName": "ValidationDigest",
-            "rid": "ri.AllocationIntent.validationDigest",
-            "status": {
-              "type": "active"
-            },
-            "typeClasses": [],
-            "visibility": "NORMAL"
-          }
-        },
-        "rid": "ri.AllocationIntent",
-        "status": "ACTIVE",
-        "titleProperty": "entityId"
-      },
-      "sharedPropertyTypeMapping": {}
-    },
     "DisplacementEvent": {
       "implementsInterfaces": [],
       "implementsInterfaces2": {
-        "DomainGovernedArtifact": {
+        "gov.DomainGovernedArtifact": {
           "actionTypes": {},
           "links": {},
           "properties": {},
@@ -1252,11 +1039,20 @@
       },
       "linkTypes": [
         {
-          "apiName": "displacementEvents",
+          "apiName": "triggeringEnvelope",
+          "cardinality": "ONE",
+          "displayName": "triggeringEnvelope",
+          "foreignKeyPropertyApiName": "entityId",
+          "linkTypeRid": "ri.SustenanceEnvelope.envelope-triggered-displacement.DisplacementEvent",
+          "objectTypeApiName": "SustenanceEnvelope",
+          "status": "ACTIVE"
+        },
+        {
+          "apiName": "governanceDecisions",
           "cardinality": "MANY",
-          "displayName": "displacementEvents",
-          "linkTypeRid": "ri.DisplacementEvent.displacement-maintainer.MaintainerShinsha",
-          "objectTypeApiName": "MaintainerShinsha",
+          "displayName": "governanceDecisions",
+          "linkTypeRid": "ri.DisplacementEvent.displacement-governed-by-decision.GovernanceDecision",
+          "objectTypeApiName": "GovernanceDecision",
           "status": "ACTIVE"
         }
       ],
@@ -1264,7 +1060,7 @@
         "aliases": [],
         "apiName": "DisplacementEvent",
         "datasources": [],
-        "description": "A tracked event representing a maintainer displacement — transition out of or into the fuchi allocation pool, with tenure and governance scoring.",
+        "description": "A recorded displacement event tracking maintainer status changes, tenure shifts, and L0 priority-path enrollment.",
         "displayName": "Displacement Event",
         "icon": {
           "color": "#2D72D2",
@@ -1274,24 +1070,24 @@
         "pluralDisplayName": "",
         "primaryKey": "entityId",
         "properties": {
-          "createdAt": {
+          "canonicalTargetId": {
             "dataType": {
-              "type": "timestamp"
+              "type": "string"
             },
-            "displayName": "CreatedAt",
-            "rid": "ri.DisplacementEvent.createdAt",
+            "displayName": "CanonicalTargetId",
+            "rid": "ri.DisplacementEvent.canonicalTargetId",
             "status": {
               "type": "active"
             },
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "displacementType": {
+          "createdAt": {
             "dataType": {
-              "type": "string"
+              "type": "timestamp"
             },
-            "displayName": "DisplacementType",
-            "rid": "ri.DisplacementEvent.displacementType",
+            "displayName": "CreatedAt",
+            "rid": "ri.DisplacementEvent.createdAt",
             "status": {
               "type": "active"
             },
@@ -1322,24 +1118,24 @@
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "executionMode": {
+          "eventCategory": {
             "dataType": {
               "type": "string"
             },
-            "displayName": "ExecutionMode",
-            "rid": "ri.DisplacementEvent.executionMode",
+            "displayName": "EventCategory",
+            "rid": "ri.DisplacementEvent.eventCategory",
             "status": {
               "type": "active"
             },
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "governanceApproved": {
+          "executionMode": {
             "dataType": {
-              "type": "boolean"
+              "type": "string"
             },
-            "displayName": "GovernanceApproved",
-            "rid": "ri.DisplacementEvent.governanceApproved",
+            "displayName": "ExecutionMode",
+            "rid": "ri.DisplacementEvent.executionMode",
             "status": {
               "type": "active"
             },
@@ -1358,12 +1154,48 @@
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "occurredTimestamp": {
+          "occurredAt": {
             "dataType": {
               "type": "timestamp"
             },
-            "displayName": "OccurredTimestamp",
-            "rid": "ri.DisplacementEvent.occurredTimestamp",
+            "displayName": "OccurredAt",
+            "rid": "ri.DisplacementEvent.occurredAt",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "ontologyVerificationState": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "OntologyVerificationState",
+            "rid": "ri.DisplacementEvent.ontologyVerificationState",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "priorityStackRank": {
+            "dataType": {
+              "type": "integer"
+            },
+            "displayName": "PriorityStackRank",
+            "rid": "ri.DisplacementEvent.priorityStackRank",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "repositoryAnchorId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "RepositoryAnchorId",
+            "rid": "ri.DisplacementEvent.repositoryAnchorId",
             "status": {
               "type": "active"
             },
@@ -1416,7 +1248,7 @@
     "GovernanceDecision": {
       "implementsInterfaces": [],
       "implementsInterfaces2": {
-        "DomainGovernedArtifact": {
+        "gov.DomainGovernedArtifact": {
           "actionTypes": {},
           "links": {},
           "properties": {},
@@ -1425,11 +1257,12 @@
       },
       "linkTypes": [
         {
-          "apiName": "governedIntents",
-          "cardinality": "MANY",
-          "displayName": "governedIntents",
-          "linkTypeRid": "ri.GovernanceDecision.governance-decision-allocation-intent.AllocationIntent",
-          "objectTypeApiName": "AllocationIntent",
+          "apiName": "governingEvent",
+          "cardinality": "ONE",
+          "displayName": "governingEvent",
+          "foreignKeyPropertyApiName": "entityId",
+          "linkTypeRid": "ri.DisplacementEvent.displacement-governed-by-decision.GovernanceDecision",
+          "objectTypeApiName": "DisplacementEvent",
           "status": "ACTIVE"
         }
       ],
@@ -1437,7 +1270,7 @@
         "aliases": [],
         "apiName": "GovernanceDecision",
         "datasources": [],
-        "description": "A governance decision record that authorizes or rejects a fuchi allocation, displacement, or rail dispatch — the authoritative gate for all outward actions.",
+        "description": "A governance decision record capturing maintainer signatures, council approvals, and execution-mode gates for allocation actions.",
         "displayName": "Governance Decision",
         "icon": {
           "color": "#2D72D2",
@@ -1447,6 +1280,18 @@
         "pluralDisplayName": "",
         "primaryKey": "entityId",
         "properties": {
+          "canonicalTargetId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "CanonicalTargetId",
+            "rid": "ri.GovernanceDecision.canonicalTargetId",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
           "createdAt": {
             "dataType": {
               "type": "timestamp"
@@ -1459,12 +1304,12 @@
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "decisionTimestamp": {
+          "decidedAt": {
             "dataType": {
               "type": "timestamp"
             },
-            "displayName": "DecisionTimestamp",
-            "rid": "ri.GovernanceDecision.decisionTimestamp",
+            "displayName": "DecidedAt",
+            "rid": "ri.GovernanceDecision.decidedAt",
             "status": {
               "type": "active"
             },
@@ -1477,18 +1322,6 @@
             },
             "displayName": "DecisionType",
             "rid": "ri.GovernanceDecision.decisionType",
-            "status": {
-              "type": "active"
-            },
-            "typeClasses": [],
-            "visibility": "NORMAL"
-          },
-          "disclosureAttested": {
-            "dataType": {
-              "type": "boolean"
-            },
-            "displayName": "DisclosureAttested",
-            "rid": "ri.GovernanceDecision.disclosureAttested",
             "status": {
               "type": "active"
             },
@@ -1543,6 +1376,42 @@
             "typeClasses": [],
             "visibility": "NORMAL"
           },
+          "ontologyVerificationState": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "OntologyVerificationState",
+            "rid": "ri.GovernanceDecision.ontologyVerificationState",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "repositoryAnchorId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "RepositoryAnchorId",
+            "rid": "ri.GovernanceDecision.repositoryAnchorId",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "signatureCount": {
+            "dataType": {
+              "type": "integer"
+            },
+            "displayName": "SignatureCount",
+            "rid": "ri.GovernanceDecision.signatureCount",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
           "updatedAt": {
             "dataType": {
               "type": "timestamp"
@@ -1566,18 +1435,6 @@
             },
             "typeClasses": [],
             "visibility": "NORMAL"
-          },
-          "voteCount": {
-            "dataType": {
-              "type": "integer"
-            },
-            "displayName": "VoteCount",
-            "rid": "ri.GovernanceDecision.voteCount",
-            "status": {
-              "type": "active"
-            },
-            "typeClasses": [],
-            "visibility": "NORMAL"
           }
         },
         "rid": "ri.GovernanceDecision",
@@ -1586,10 +1443,10 @@
       },
       "sharedPropertyTypeMapping": {}
     },
-    "MaintainerShinsha": {
+    "RailDispatch": {
       "implementsInterfaces": [],
       "implementsInterfaces2": {
-        "DomainGovernedArtifact": {
+        "gov.DomainGovernedArtifact": {
           "actionTypes": {},
           "links": {},
           "properties": {},
@@ -1598,29 +1455,29 @@
       },
       "linkTypes": [
         {
-          "apiName": "sustenanceEnvelopes",
-          "cardinality": "MANY",
-          "displayName": "sustenanceEnvelopes",
-          "linkTypeRid": "ri.MaintainerShinsha.maintainer-sustenance-envelope.SustenanceEnvelope",
-          "objectTypeApiName": "SustenanceEnvelope",
+          "apiName": "routedPlans",
+          "cardinality": "ONE",
+          "displayName": "routedPlans",
+          "foreignKeyPropertyApiName": "entityId",
+          "linkTypeRid": "ri.SustenanceAllocationPlan.plan-routes-to-rail.RailDispatch",
+          "objectTypeApiName": "SustenanceAllocationPlan",
           "status": "ACTIVE"
         },
         {
-          "apiName": "maintainer",
-          "cardinality": "ONE",
-          "displayName": "maintainer",
-          "foreignKeyPropertyApiName": "entityId",
-          "linkTypeRid": "ri.DisplacementEvent.displacement-maintainer.MaintainerShinsha",
-          "objectTypeApiName": "DisplacementEvent",
+          "apiName": "envelopes",
+          "cardinality": "MANY",
+          "displayName": "envelopes",
+          "linkTypeRid": "ri.RailDispatch.rail-carries-envelope.SustenanceEnvelope",
+          "objectTypeApiName": "SustenanceEnvelope",
           "status": "ACTIVE"
         }
       ],
       "objectType": {
         "aliases": [],
-        "apiName": "MaintainerShinsha",
+        "apiName": "RailDispatch",
         "datasources": [],
-        "description": "A real-world maintainer who keeps etzhayyim's actors alive (business / robotics / remote-control) and is eligible for fuchi sustenance allocation.",
-        "displayName": "Maintainer (信者)",
+        "description": "A named rail dispatch channel (e.g., Hikari, Murakumo, Warifu) that routes allocation intents to specific sustenance or compute pipelines.",
+        "displayName": "Rail Dispatch",
         "icon": {
           "color": "#2D72D2",
           "name": "cube",
@@ -1629,24 +1486,12 @@
         "pluralDisplayName": "",
         "primaryKey": "entityId",
         "properties": {
-          "activeStatus": {
-            "dataType": {
-              "type": "boolean"
-            },
-            "displayName": "ActiveStatus",
-            "rid": "ri.MaintainerShinsha.activeStatus",
-            "status": {
-              "type": "active"
-            },
-            "typeClasses": [],
-            "visibility": "NORMAL"
-          },
-          "actorDomain": {
+          "canonicalTargetId": {
             "dataType": {
               "type": "string"
             },
-            "displayName": "ActorDomain",
-            "rid": "ri.MaintainerShinsha.actorDomain",
+            "displayName": "CanonicalTargetId",
+            "rid": "ri.RailDispatch.canonicalTargetId",
             "status": {
               "type": "active"
             },
@@ -1658,249 +1503,103 @@
               "type": "timestamp"
             },
             "displayName": "CreatedAt",
-            "rid": "ri.MaintainerShinsha.createdAt",
+            "rid": "ri.RailDispatch.createdAt",
             "status": {
               "type": "active"
             },
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "egressPermitted": {
-            "dataType": {
-              "type": "boolean"
-            },
-            "displayName": "EgressPermitted",
-            "rid": "ri.MaintainerShinsha.egressPermitted",
-            "status": {
-              "type": "active"
-            },
-            "typeClasses": [],
-            "visibility": "NORMAL"
-          },
-          "enrollmentTimestamp": {
-            "dataType": {
-              "type": "timestamp"
-            },
-            "displayName": "EnrollmentTimestamp",
-            "rid": "ri.MaintainerShinsha.enrollmentTimestamp",
-            "status": {
-              "type": "active"
-            },
-            "typeClasses": [],
-            "visibility": "NORMAL"
-          },
-          "entityId": {
-            "dataType": {
-              "type": "string"
-            },
-            "displayName": "EntityId",
-            "rid": "ri.MaintainerShinsha.entityId",
-            "status": {
-              "type": "active"
-            },
-            "typeClasses": [],
-            "visibility": "NORMAL"
-          },
-          "executionMode": {
-            "dataType": {
-              "type": "string"
-            },
-            "displayName": "ExecutionMode",
-            "rid": "ri.MaintainerShinsha.executionMode",
-            "status": {
-              "type": "active"
-            },
-            "typeClasses": [],
-            "visibility": "NORMAL"
-          },
-          "governanceStatus": {
-            "dataType": {
-              "type": "string"
-            },
-            "displayName": "GovernanceStatus",
-            "rid": "ri.MaintainerShinsha.governanceStatus",
-            "status": {
-              "type": "active"
-            },
-            "typeClasses": [],
-            "visibility": "NORMAL"
-          },
-          "shinshaName": {
-            "dataType": {
-              "type": "string"
-            },
-            "displayName": "ShinshaName",
-            "rid": "ri.MaintainerShinsha.shinshaName",
-            "status": {
-              "type": "active"
-            },
-            "typeClasses": [],
-            "visibility": "NORMAL"
-          },
-          "updatedAt": {
-            "dataType": {
-              "type": "timestamp"
-            },
-            "displayName": "UpdatedAt",
-            "rid": "ri.MaintainerShinsha.updatedAt",
-            "status": {
-              "type": "active"
-            },
-            "typeClasses": [],
-            "visibility": "NORMAL"
-          },
-          "validationDigest": {
-            "dataType": {
-              "type": "string"
-            },
-            "displayName": "ValidationDigest",
-            "rid": "ri.MaintainerShinsha.validationDigest",
-            "status": {
-              "type": "active"
-            },
-            "typeClasses": [],
-            "visibility": "NORMAL"
-          }
-        },
-        "rid": "ri.MaintainerShinsha",
-        "status": "ACTIVE",
-        "titleProperty": "entityId"
-      },
-      "sharedPropertyTypeMapping": {}
-    },
-    "RailDispatchPlan": {
-      "implementsInterfaces": [],
-      "implementsInterfaces2": {
-        "DomainGovernedArtifact": {
-          "actionTypes": {},
-          "links": {},
-          "properties": {},
-          "propertiesV2": {}
-        }
-      },
-      "linkTypes": [
-        {
-          "apiName": "dispatchedEnvelopes",
-          "cardinality": "MANY",
-          "displayName": "dispatchedEnvelopes",
-          "linkTypeRid": "ri.RailDispatchPlan.rail-dispatch-sustenance-envelope.SustenanceEnvelope",
-          "objectTypeApiName": "SustenanceEnvelope",
-          "status": "ACTIVE"
-        },
-        {
-          "apiName": "intent",
-          "cardinality": "ONE",
-          "displayName": "intent",
-          "foreignKeyPropertyApiName": "entityId",
-          "linkTypeRid": "ri.AllocationIntent.allocation-intent-rail-dispatch.RailDispatchPlan",
-          "objectTypeApiName": "AllocationIntent",
-          "status": "ACTIVE"
-        }
-      ],
-      "objectType": {
-        "aliases": [],
-        "apiName": "RailDispatchPlan",
-        "datasources": [],
-        "description": "A routing plan that dispatches sustenance, compute, or tooling resources along a named rail (hikari, murakumo, warifu, mitsuho, care-iyashi, okaimono, housing-commons).",
-        "displayName": "Rail Dispatch Plan",
-        "icon": {
-          "color": "#2D72D2",
-          "name": "cube",
-          "type": "blueprint"
-        },
-        "pluralDisplayName": "",
-        "primaryKey": "entityId",
-        "properties": {
-          "createdAt": {
-            "dataType": {
-              "type": "timestamp"
-            },
-            "displayName": "CreatedAt",
-            "rid": "ri.RailDispatchPlan.createdAt",
-            "status": {
-              "type": "active"
-            },
-            "typeClasses": [],
-            "visibility": "NORMAL"
-          },
-          "dispatchTimestamp": {
-            "dataType": {
-              "type": "timestamp"
-            },
-            "displayName": "DispatchTimestamp",
-            "rid": "ri.RailDispatchPlan.dispatchTimestamp",
-            "status": {
-              "type": "active"
-            },
-            "typeClasses": [],
-            "visibility": "NORMAL"
-          },
-          "egressPermitted": {
-            "dataType": {
-              "type": "boolean"
-            },
-            "displayName": "EgressPermitted",
-            "rid": "ri.RailDispatchPlan.egressPermitted",
-            "status": {
-              "type": "active"
-            },
-            "typeClasses": [],
-            "visibility": "NORMAL"
-          },
-          "entityId": {
-            "dataType": {
-              "type": "string"
-            },
-            "displayName": "EntityId",
-            "rid": "ri.RailDispatchPlan.entityId",
-            "status": {
-              "type": "active"
-            },
-            "typeClasses": [],
-            "visibility": "NORMAL"
-          },
-          "executionMode": {
-            "dataType": {
-              "type": "string"
-            },
-            "displayName": "ExecutionMode",
-            "rid": "ri.RailDispatchPlan.executionMode",
-            "status": {
-              "type": "active"
-            },
-            "typeClasses": [],
-            "visibility": "NORMAL"
-          },
-          "governanceStatus": {
-            "dataType": {
-              "type": "string"
-            },
-            "displayName": "GovernanceStatus",
-            "rid": "ri.RailDispatchPlan.governanceStatus",
-            "status": {
-              "type": "active"
-            },
-            "typeClasses": [],
-            "visibility": "NORMAL"
-          },
-          "offlineReady": {
-            "dataType": {
-              "type": "boolean"
-            },
-            "displayName": "OfflineReady",
-            "rid": "ri.RailDispatchPlan.offlineReady",
-            "status": {
-              "type": "active"
-            },
-            "typeClasses": [],
-            "visibility": "NORMAL"
-          },
-          "priorityRank": {
+          "dispatchCapacity": {
             "dataType": {
               "type": "integer"
             },
-            "displayName": "PriorityRank",
-            "rid": "ri.RailDispatchPlan.priorityRank",
+            "displayName": "DispatchCapacity",
+            "rid": "ri.RailDispatch.dispatchCapacity",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "egressPermitted": {
+            "dataType": {
+              "type": "boolean"
+            },
+            "displayName": "EgressPermitted",
+            "rid": "ri.RailDispatch.egressPermitted",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "entityId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "EntityId",
+            "rid": "ri.RailDispatch.entityId",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "executionMode": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "ExecutionMode",
+            "rid": "ri.RailDispatch.executionMode",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "governanceStatus": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "GovernanceStatus",
+            "rid": "ri.RailDispatch.governanceStatus",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "isOperational": {
+            "dataType": {
+              "type": "boolean"
+            },
+            "displayName": "IsOperational",
+            "rid": "ri.RailDispatch.isOperational",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "lastHealthCheck": {
+            "dataType": {
+              "type": "timestamp"
+            },
+            "displayName": "LastHealthCheck",
+            "rid": "ri.RailDispatch.lastHealthCheck",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "ontologyVerificationState": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "OntologyVerificationState",
+            "rid": "ri.RailDispatch.ontologyVerificationState",
             "status": {
               "type": "active"
             },
@@ -1912,7 +1611,19 @@
               "type": "string"
             },
             "displayName": "RailName",
-            "rid": "ri.RailDispatchPlan.railName",
+            "rid": "ri.RailDispatch.railName",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "repositoryAnchorId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "RepositoryAnchorId",
+            "rid": "ri.RailDispatch.repositoryAnchorId",
             "status": {
               "type": "active"
             },
@@ -1924,7 +1635,7 @@
               "type": "timestamp"
             },
             "displayName": "UpdatedAt",
-            "rid": "ri.RailDispatchPlan.updatedAt",
+            "rid": "ri.RailDispatch.updatedAt",
             "status": {
               "type": "active"
             },
@@ -1936,7 +1647,7 @@
               "type": "string"
             },
             "displayName": "ValidationDigest",
-            "rid": "ri.RailDispatchPlan.validationDigest",
+            "rid": "ri.RailDispatch.validationDigest",
             "status": {
               "type": "active"
             },
@@ -1944,16 +1655,16 @@
             "visibility": "NORMAL"
           }
         },
-        "rid": "ri.RailDispatchPlan",
+        "rid": "ri.RailDispatch",
         "status": "ACTIVE",
         "titleProperty": "entityId"
       },
       "sharedPropertyTypeMapping": {}
     },
-    "SustenanceEnvelope": {
+    "RoutingPlan": {
       "implementsInterfaces": [],
       "implementsInterfaces2": {
-        "DomainGovernedArtifact": {
+        "gov.DomainGovernedArtifact": {
           "actionTypes": {},
           "links": {},
           "properties": {},
@@ -1962,30 +1673,21 @@
       },
       "linkTypes": [
         {
-          "apiName": "maintainer",
+          "apiName": "routedPlan",
           "cardinality": "ONE",
-          "displayName": "maintainer",
+          "displayName": "routedPlan",
           "foreignKeyPropertyApiName": "entityId",
-          "linkTypeRid": "ri.MaintainerShinsha.maintainer-sustenance-envelope.SustenanceEnvelope",
-          "objectTypeApiName": "MaintainerShinsha",
-          "status": "ACTIVE"
-        },
-        {
-          "apiName": "railPlan",
-          "cardinality": "ONE",
-          "displayName": "railPlan",
-          "foreignKeyPropertyApiName": "entityId",
-          "linkTypeRid": "ri.RailDispatchPlan.rail-dispatch-sustenance-envelope.SustenanceEnvelope",
-          "objectTypeApiName": "RailDispatchPlan",
+          "linkTypeRid": "ri.SustenanceAllocationPlan.plan-routed-by-routing-plan.RoutingPlan",
+          "objectTypeApiName": "SustenanceAllocationPlan",
           "status": "ACTIVE"
         }
       ],
       "objectType": {
         "aliases": [],
-        "apiName": "SustenanceEnvelope",
+        "apiName": "RoutingPlan",
         "datasources": [],
-        "description": "An in-kind sustenance allocation envelope representing the feudal rice-stipend equivalent — the core unit of redistribution issued by fuchi.",
-        "displayName": "Sustenance Envelope (扶持米)",
+        "description": "A routing plan that maps allocation intents to specific rail dispatches and sustenance envelopes, defining the delivery path.",
+        "displayName": "Routing Plan",
         "icon": {
           "color": "#2D72D2",
           "name": "cube",
@@ -1994,12 +1696,477 @@
         "pluralDisplayName": "",
         "primaryKey": "entityId",
         "properties": {
-          "allocationAmount": {
+          "canonicalTargetId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "CanonicalTargetId",
+            "rid": "ri.RoutingPlan.canonicalTargetId",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "createdAt": {
+            "dataType": {
+              "type": "timestamp"
+            },
+            "displayName": "CreatedAt",
+            "rid": "ri.RoutingPlan.createdAt",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "egressPermitted": {
+            "dataType": {
+              "type": "boolean"
+            },
+            "displayName": "EgressPermitted",
+            "rid": "ri.RoutingPlan.egressPermitted",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "entityId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "EntityId",
+            "rid": "ri.RoutingPlan.entityId",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "executionMode": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "ExecutionMode",
+            "rid": "ri.RoutingPlan.executionMode",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "governanceStatus": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "GovernanceStatus",
+            "rid": "ri.RoutingPlan.governanceStatus",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "hopCount": {
+            "dataType": {
+              "type": "integer"
+            },
+            "displayName": "HopCount",
+            "rid": "ri.RoutingPlan.hopCount",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "isOfflineReady": {
+            "dataType": {
+              "type": "boolean"
+            },
+            "displayName": "IsOfflineReady",
+            "rid": "ri.RoutingPlan.isOfflineReady",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "lastModified": {
+            "dataType": {
+              "type": "timestamp"
+            },
+            "displayName": "LastModified",
+            "rid": "ri.RoutingPlan.lastModified",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "ontologyVerificationState": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "OntologyVerificationState",
+            "rid": "ri.RoutingPlan.ontologyVerificationState",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "repositoryAnchorId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "RepositoryAnchorId",
+            "rid": "ri.RoutingPlan.repositoryAnchorId",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "routingDigest": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "RoutingDigest",
+            "rid": "ri.RoutingPlan.routingDigest",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "updatedAt": {
+            "dataType": {
+              "type": "timestamp"
+            },
+            "displayName": "UpdatedAt",
+            "rid": "ri.RoutingPlan.updatedAt",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "validationDigest": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "ValidationDigest",
+            "rid": "ri.RoutingPlan.validationDigest",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          }
+        },
+        "rid": "ri.RoutingPlan",
+        "status": "ACTIVE",
+        "titleProperty": "entityId"
+      },
+      "sharedPropertyTypeMapping": {}
+    },
+    "SustenanceAllocationPlan": {
+      "implementsInterfaces": [],
+      "implementsInterfaces2": {
+        "gov.DomainGovernedArtifact": {
+          "actionTypes": {},
+          "links": {},
+          "properties": {},
+          "propertiesV2": {}
+        }
+      },
+      "linkTypes": [
+        {
+          "apiName": "dispatches",
+          "cardinality": "MANY",
+          "displayName": "dispatches",
+          "linkTypeRid": "ri.SustenanceAllocationPlan.plan-routes-to-rail.RailDispatch",
+          "objectTypeApiName": "RailDispatch",
+          "status": "ACTIVE"
+        },
+        {
+          "apiName": "routingPlans",
+          "cardinality": "MANY",
+          "displayName": "routingPlans",
+          "linkTypeRid": "ri.SustenanceAllocationPlan.plan-routed-by-routing-plan.RoutingPlan",
+          "objectTypeApiName": "RoutingPlan",
+          "status": "ACTIVE"
+        },
+        {
+          "apiName": "repositoryAnchor",
+          "cardinality": "ONE",
+          "displayName": "repositoryAnchor",
+          "foreignKeyPropertyApiName": "repositoryAnchorId",
+          "linkTypeRid": "ri.gov.RepositoryAnchor.fuchi-sustenance-allocator-to-repository-anchor.SustenanceAllocationPlan",
+          "objectTypeApiName": "gov.RepositoryAnchor",
+          "status": "ACTIVE"
+        },
+        {
+          "apiName": "canonicalDomain",
+          "cardinality": "ONE",
+          "displayName": "canonicalDomain",
+          "foreignKeyPropertyApiName": "canonicalTargetId",
+          "linkTypeRid": "ri.oac.SekaiShushuDomain.fuchi-sustenance-allocator-to-canonical-parent.SustenanceAllocationPlan",
+          "objectTypeApiName": "oac.SekaiShushuDomain",
+          "status": "ACTIVE"
+        }
+      ],
+      "objectType": {
+        "aliases": [],
+        "apiName": "SustenanceAllocationPlan",
+        "datasources": [],
+        "description": "A dry-run in-kind allocation plan computed by Fuchi for a maintainer cohort, covering sustenance, commons-asset access, and tooling/compute entitlements.",
+        "displayName": "Sustenance Allocation Plan",
+        "icon": {
+          "color": "#2D72D2",
+          "name": "cube",
+          "type": "blueprint"
+        },
+        "pluralDisplayName": "",
+        "primaryKey": "entityId",
+        "properties": {
+          "canonicalTargetId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "CanonicalTargetId",
+            "rid": "ri.SustenanceAllocationPlan.canonicalTargetId",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "cohortSize": {
+            "dataType": {
+              "type": "integer"
+            },
+            "displayName": "CohortSize",
+            "rid": "ri.SustenanceAllocationPlan.cohortSize",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "computeAllocationRatio": {
             "dataType": {
               "type": "double"
             },
-            "displayName": "AllocationAmount",
-            "rid": "ri.SustenanceEnvelope.allocationAmount",
+            "displayName": "ComputeAllocationRatio",
+            "rid": "ri.SustenanceAllocationPlan.computeAllocationRatio",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "createdAt": {
+            "dataType": {
+              "type": "timestamp"
+            },
+            "displayName": "CreatedAt",
+            "rid": "ri.SustenanceAllocationPlan.createdAt",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "egressPermitted": {
+            "dataType": {
+              "type": "boolean"
+            },
+            "displayName": "EgressPermitted",
+            "rid": "ri.SustenanceAllocationPlan.egressPermitted",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "entityId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "EntityId",
+            "rid": "ri.SustenanceAllocationPlan.entityId",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "executionMode": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "ExecutionMode",
+            "rid": "ri.SustenanceAllocationPlan.executionMode",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "governanceStatus": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "GovernanceStatus",
+            "rid": "ri.SustenanceAllocationPlan.governanceStatus",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "isDryRun": {
+            "dataType": {
+              "type": "boolean"
+            },
+            "displayName": "IsDryRun",
+            "rid": "ri.SustenanceAllocationPlan.isDryRun",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "ontologyVerificationState": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "OntologyVerificationState",
+            "rid": "ri.SustenanceAllocationPlan.ontologyVerificationState",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "planDigest": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "PlanDigest",
+            "rid": "ri.SustenanceAllocationPlan.planDigest",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "repositoryAnchorId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "RepositoryAnchorId",
+            "rid": "ri.SustenanceAllocationPlan.repositoryAnchorId",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "totalSustenanceUnits": {
+            "dataType": {
+              "type": "double"
+            },
+            "displayName": "TotalSustenanceUnits",
+            "rid": "ri.SustenanceAllocationPlan.totalSustenanceUnits",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "updatedAt": {
+            "dataType": {
+              "type": "timestamp"
+            },
+            "displayName": "UpdatedAt",
+            "rid": "ri.SustenanceAllocationPlan.updatedAt",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "validationDigest": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "ValidationDigest",
+            "rid": "ri.SustenanceAllocationPlan.validationDigest",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          }
+        },
+        "rid": "ri.SustenanceAllocationPlan",
+        "status": "ACTIVE",
+        "titleProperty": "entityId"
+      },
+      "sharedPropertyTypeMapping": {}
+    },
+    "SustenanceEnvelope": {
+      "implementsInterfaces": [],
+      "implementsInterfaces2": {
+        "gov.DomainGovernedArtifact": {
+          "actionTypes": {},
+          "links": {},
+          "properties": {},
+          "propertiesV2": {}
+        }
+      },
+      "linkTypes": [
+        {
+          "apiName": "carryingRail",
+          "cardinality": "ONE",
+          "displayName": "carryingRail",
+          "foreignKeyPropertyApiName": "entityId",
+          "linkTypeRid": "ri.RailDispatch.rail-carries-envelope.SustenanceEnvelope",
+          "objectTypeApiName": "RailDispatch",
+          "status": "ACTIVE"
+        },
+        {
+          "apiName": "displacementEvents",
+          "cardinality": "MANY",
+          "displayName": "displacementEvents",
+          "linkTypeRid": "ri.SustenanceEnvelope.envelope-triggered-displacement.DisplacementEvent",
+          "objectTypeApiName": "DisplacementEvent",
+          "status": "ACTIVE"
+        }
+      ],
+      "objectType": {
+        "aliases": [],
+        "apiName": "SustenanceEnvelope",
+        "datasources": [],
+        "description": "An individual in-kind sustenance envelope issued to a maintainer, tracking booking state and provisioning status.",
+        "displayName": "Sustenance Envelope",
+        "icon": {
+          "color": "#2D72D2",
+          "name": "cube",
+          "type": "blueprint"
+        },
+        "pluralDisplayName": "",
+        "primaryKey": "entityId",
+        "properties": {
+          "canonicalTargetId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "CanonicalTargetId",
+            "rid": "ri.SustenanceEnvelope.canonicalTargetId",
             "status": {
               "type": "active"
             },
@@ -2012,18 +2179,6 @@
             },
             "displayName": "CreatedAt",
             "rid": "ri.SustenanceEnvelope.createdAt",
-            "status": {
-              "type": "active"
-            },
-            "typeClasses": [],
-            "visibility": "NORMAL"
-          },
-          "dryRunStatus": {
-            "dataType": {
-              "type": "boolean"
-            },
-            "displayName": "DryRunStatus",
-            "rid": "ri.SustenanceEnvelope.dryRunStatus",
             "status": {
               "type": "active"
             },
@@ -2090,12 +2245,60 @@
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "issuedTimestamp": {
+          "isProvisioned": {
+            "dataType": {
+              "type": "boolean"
+            },
+            "displayName": "IsProvisioned",
+            "rid": "ri.SustenanceEnvelope.isProvisioned",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "issuedAt": {
             "dataType": {
               "type": "timestamp"
             },
-            "displayName": "IssuedTimestamp",
-            "rid": "ri.SustenanceEnvelope.issuedTimestamp",
+            "displayName": "IssuedAt",
+            "rid": "ri.SustenanceEnvelope.issuedAt",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "ontologyVerificationState": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "OntologyVerificationState",
+            "rid": "ri.SustenanceEnvelope.ontologyVerificationState",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "quantityUnits": {
+            "dataType": {
+              "type": "double"
+            },
+            "displayName": "QuantityUnits",
+            "rid": "ri.SustenanceEnvelope.quantityUnits",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "repositoryAnchorId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "RepositoryAnchorId",
+            "rid": "ri.SustenanceEnvelope.repositoryAnchorId",
             "status": {
               "type": "active"
             },
@@ -2132,54 +2335,176 @@
         "titleProperty": "entityId"
       },
       "sharedPropertyTypeMapping": {}
+    },
+    "gov.RepositoryAnchor": {
+      "implementsInterfaces": [],
+      "implementsInterfaces2": {},
+      "linkTypes": [
+        {
+          "apiName": "fuchiSustenanceAllocatorGovernedRecords",
+          "cardinality": "MANY",
+          "displayName": "fuchiSustenanceAllocatorGovernedRecords",
+          "linkTypeRid": "ri.gov.RepositoryAnchor.fuchi-sustenance-allocator-to-repository-anchor.SustenanceAllocationPlan",
+          "objectTypeApiName": "SustenanceAllocationPlan",
+          "status": "ACTIVE"
+        }
+      ],
+      "objectType": {
+        "aliases": [],
+        "apiName": "gov.RepositoryAnchor",
+        "datasources": [],
+        "displayName": "Repository Anchor",
+        "icon": {
+          "color": "#2D72D2",
+          "name": "cube",
+          "type": "blueprint"
+        },
+        "pluralDisplayName": "",
+        "primaryKey": "repoId",
+        "properties": {
+          "org": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "Owned Organization",
+            "rid": "ri.gov.RepositoryAnchor.org",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "repoId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "Repository ID",
+            "rid": "ri.gov.RepositoryAnchor.repoId",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "verificationState": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "Verification State",
+            "rid": "ri.gov.RepositoryAnchor.verificationState",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          }
+        },
+        "rid": "ri.gov.RepositoryAnchor",
+        "status": "ACTIVE",
+        "titleProperty": "repoId"
+      },
+      "sharedPropertyTypeMapping": {}
+    },
+    "oac.SekaiShushuDomain": {
+      "implementsInterfaces": [],
+      "implementsInterfaces2": {},
+      "linkTypes": [
+        {
+          "apiName": "fuchiSustenanceAllocatorDomainItems",
+          "cardinality": "MANY",
+          "displayName": "fuchiSustenanceAllocatorDomainItems",
+          "linkTypeRid": "ri.oac.SekaiShushuDomain.fuchi-sustenance-allocator-to-canonical-parent.SustenanceAllocationPlan",
+          "objectTypeApiName": "SustenanceAllocationPlan",
+          "status": "ACTIVE"
+        }
+      ],
+      "objectType": {
+        "aliases": [],
+        "apiName": "oac.SekaiShushuDomain",
+        "datasources": [],
+        "displayName": "Sekai Shushu Domain",
+        "icon": {
+          "color": "#2D72D2",
+          "name": "cube",
+          "type": "blueprint"
+        },
+        "pluralDisplayName": "",
+        "primaryKey": "domainId",
+        "properties": {
+          "canonicalCode": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "Canonical Code",
+            "rid": "ri.oac.SekaiShushuDomain.canonicalCode",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "domainId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "Canonical Parent ID",
+            "rid": "ri.oac.SekaiShushuDomain.domainId",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          }
+        },
+        "rid": "ri.oac.SekaiShushuDomain",
+        "status": "ACTIVE",
+        "titleProperty": "domainId"
+      },
+      "sharedPropertyTypeMapping": {}
     }
   },
   "ontology": {
     "apiName": "cloudItonamiAppItonamiFuchi",
-    "description": "Governed ontology for the fuchi (扶持) redistribution organ that computes and routes in-kind sustenance, commons-asset access, and tooling/compute plans to maintainers (信者) of the Tamaki artificial orga",
-    "displayName": "Fuchi Maintainer Sustenance Allocator",
+    "description": "Governed ontology for the Fuchi maintainer sustenance allocator, modeling in-kind allocation plans, rail dispatches, displacement events, and governance decisions across the Tamaki organism.",
+    "displayName": "Fuchi Sustenance Allocation Ontology",
     "rid": "ri.ontology.main.ontology.cloud-itonami-app-itonami-fuchi-v1"
   },
   "queryTypes": {},
   "sharedPropertyTypes": {
-    "egressPermitted": {
-      "apiName": "egressPermitted",
+    "gov.egressPermitted": {
+      "apiName": "gov.egressPermitted",
       "dataType": {
         "type": "boolean"
       },
-      "description": "Green-Cross ADR-2608130100 egress posture (false by default).",
-      "displayName": "Egress Permitted",
-      "rid": "ri.spt.egressPermitted",
+      "displayName": "gov.egressPermitted",
+      "rid": "ri.spt.gov.egressPermitted",
       "typeClasses": []
     },
-    "executionMode": {
-      "apiName": "executionMode",
+    "gov.executionMode": {
+      "apiName": "gov.executionMode",
       "dataType": {
         "type": "string"
       },
-      "description": "Palantir OSDK governed execution mode.",
-      "displayName": "Execution Mode",
-      "rid": "ri.spt.executionMode",
+      "displayName": "gov.executionMode",
+      "rid": "ri.spt.gov.executionMode",
       "typeClasses": []
     },
-    "governanceStatus": {
-      "apiName": "governanceStatus",
+    "gov.governanceStatus": {
+      "apiName": "gov.governanceStatus",
       "dataType": {
         "type": "string"
       },
-      "description": "Fail-closed OSDK governance state.",
-      "displayName": "Governance Status",
-      "rid": "ri.spt.governanceStatus",
+      "displayName": "gov.governanceStatus",
+      "rid": "ri.spt.gov.governanceStatus",
       "typeClasses": []
     },
-    "validationDigest": {
-      "apiName": "validationDigest",
+    "gov.validationDigest": {
+      "apiName": "gov.validationDigest",
       "dataType": {
         "type": "string"
       },
-      "description": "SHA-256 digest binding VALIDATE_ONLY admission to VALIDATE_AND_EXECUTE.",
-      "displayName": "Validation Digest",
-      "rid": "ri.spt.validationDigest",
+      "displayName": "gov.validationDigest",
+      "rid": "ri.spt.gov.validationDigest",
       "typeClasses": []
     }
   },

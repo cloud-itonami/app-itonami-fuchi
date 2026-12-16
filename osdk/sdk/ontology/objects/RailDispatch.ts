@@ -1,8 +1,8 @@
 import type { PropertyDef as $PropertyDef } from '@osdk/client';
 import { $osdkMetadata } from '../../OntologyMetadata.js';
 import type { $ExpectedClientVersion } from '../../OntologyMetadata.js';
+import type { SustenanceAllocationPlan } from './SustenanceAllocationPlan.js';
 import type { SustenanceEnvelope } from './SustenanceEnvelope.js';
-import type { AllocationIntent } from './AllocationIntent.js';
 import type {
   PropertyKeys as $PropertyKeys,
   ObjectTypeDefinition as $ObjectTypeDefinition,
@@ -16,26 +16,35 @@ import type {
   SingleLinkAccessor as $SingleLinkAccessor,
 } from '@osdk/client';
 
-export namespace RailDispatchPlan {
+export namespace RailDispatch {
   export type PropertyKeys =
+    | 'canonicalTargetId'
     | 'createdAt'
-    | 'dispatchTimestamp'
+    | 'dispatchCapacity'
     | 'egressPermitted'
     | 'entityId'
     | 'executionMode'
     | 'governanceStatus'
-    | 'offlineReady'
-    | 'priorityRank'
+    | 'isOperational'
+    | 'lastHealthCheck'
+    | 'ontologyVerificationState'
     | 'railName'
+    | 'repositoryAnchorId'
     | 'updatedAt'
     | 'validationDigest';
 
   export interface Links {
-    readonly dispatchedEnvelopes: SustenanceEnvelope.ObjectSet;
-    readonly intent: $SingleLinkAccessor<AllocationIntent>;
+    readonly envelopes: SustenanceEnvelope.ObjectSet;
+    readonly routedPlans: $SingleLinkAccessor<SustenanceAllocationPlan>;
   }
 
   export interface Props {
+    /**
+     *   property status: active
+     *
+     *   display name: 'CanonicalTargetId'
+     */
+    readonly canonicalTargetId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -45,9 +54,9 @@ export namespace RailDispatchPlan {
     /**
      *   property status: active
      *
-     *   display name: 'DispatchTimestamp'
+     *   display name: 'DispatchCapacity'
      */
-    readonly dispatchTimestamp: $PropType['timestamp'] | undefined;
+    readonly dispatchCapacity: $PropType['integer'] | undefined;
     /**
      *   property status: active
      *
@@ -75,21 +84,33 @@ export namespace RailDispatchPlan {
     /**
      *   property status: active
      *
-     *   display name: 'OfflineReady'
+     *   display name: 'IsOperational'
      */
-    readonly offlineReady: $PropType['boolean'] | undefined;
+    readonly isOperational: $PropType['boolean'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'PriorityRank'
+     *   display name: 'LastHealthCheck'
      */
-    readonly priorityRank: $PropType['integer'] | undefined;
+    readonly lastHealthCheck: $PropType['timestamp'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'OntologyVerificationState'
+     */
+    readonly ontologyVerificationState: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
      *   display name: 'RailName'
      */
     readonly railName: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'RepositoryAnchorId'
+     */
+    readonly repositoryAnchorId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -105,35 +126,35 @@ export namespace RailDispatchPlan {
   }
   export type StrictProps = Props;
 
-  export interface ObjectSet extends $ObjectSet<RailDispatchPlan, RailDispatchPlan.ObjectSet> {}
+  export interface ObjectSet extends $ObjectSet<RailDispatch, RailDispatch.ObjectSet> {}
 
   export type OsdkInstance<
     OPTIONS extends never | '$rid' = never,
-    K extends keyof RailDispatchPlan.Props = keyof RailDispatchPlan.Props,
-  > = $Osdk.Instance<RailDispatchPlan, OPTIONS, K>;
+    K extends keyof RailDispatch.Props = keyof RailDispatch.Props,
+  > = $Osdk.Instance<RailDispatch, OPTIONS, K>;
 
   /** @deprecated use OsdkInstance */
   export type OsdkObject<
     OPTIONS extends never | '$rid' = never,
-    K extends keyof RailDispatchPlan.Props = keyof RailDispatchPlan.Props,
+    K extends keyof RailDispatch.Props = keyof RailDispatch.Props,
   > = OsdkInstance<OPTIONS, K>;
 }
 
-export interface RailDispatchPlan extends $ObjectTypeDefinition {
+export interface RailDispatch extends $ObjectTypeDefinition {
   osdkMetadata: typeof $osdkMetadata;
   type: 'object';
-  apiName: 'RailDispatchPlan';
+  apiName: 'RailDispatch';
   primaryKeyApiName: 'entityId';
   primaryKeyType: 'string';
   __DefinitionMetadata?: {
-    objectSet: RailDispatchPlan.ObjectSet;
-    props: RailDispatchPlan.Props;
-    linksType: RailDispatchPlan.Links;
-    strictProps: RailDispatchPlan.StrictProps;
+    objectSet: RailDispatch.ObjectSet;
+    props: RailDispatch.Props;
+    linksType: RailDispatch.Links;
+    strictProps: RailDispatch.StrictProps;
     requiredProps: 'entityId';
-    apiName: 'RailDispatchPlan';
-    description: 'A routing plan that dispatches sustenance, compute, or tooling resources along a named rail (hikari, murakumo, warifu, mitsuho, care-iyashi, okaimono, housing-commons).';
-    displayName: 'Rail Dispatch Plan';
+    apiName: 'RailDispatch';
+    description: 'A named rail dispatch channel (e.g., Hikari, Murakumo, Warifu) that routes allocation intents to specific sustenance or compute pipelines.';
+    displayName: 'Rail Dispatch';
     icon: {
       type: 'blueprint';
       color: '#2D72D2';
@@ -141,19 +162,25 @@ export interface RailDispatchPlan extends $ObjectTypeDefinition {
     };
     implements: [];
     interfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     inverseInterfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     links: {
-      dispatchedEnvelopes: $ObjectMetadata.Link<SustenanceEnvelope, true>;
-      intent: $ObjectMetadata.Link<AllocationIntent, false>;
+      envelopes: $ObjectMetadata.Link<SustenanceEnvelope, true>;
+      routedPlans: $ObjectMetadata.Link<SustenanceAllocationPlan, false>;
     };
     pluralDisplayName: '';
     primaryKeyApiName: 'entityId';
     primaryKeyType: 'string';
     properties: {
+      /**
+       *   property status: active
+       *
+       *   display name: 'CanonicalTargetId'
+       */
+      canonicalTargetId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -163,9 +190,9 @@ export interface RailDispatchPlan extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'DispatchTimestamp'
+       *   display name: 'DispatchCapacity'
        */
-      dispatchTimestamp: $PropertyDef<'timestamp', 'nullable', 'single'>;
+      dispatchCapacity: $PropertyDef<'integer', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -193,21 +220,33 @@ export interface RailDispatchPlan extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'OfflineReady'
+       *   display name: 'IsOperational'
        */
-      offlineReady: $PropertyDef<'boolean', 'nullable', 'single'>;
+      isOperational: $PropertyDef<'boolean', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'PriorityRank'
+       *   display name: 'LastHealthCheck'
        */
-      priorityRank: $PropertyDef<'integer', 'nullable', 'single'>;
+      lastHealthCheck: $PropertyDef<'timestamp', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'OntologyVerificationState'
+       */
+      ontologyVerificationState: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
        *   display name: 'RailName'
        */
       railName: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'RepositoryAnchorId'
+       */
+      repositoryAnchorId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -221,7 +260,7 @@ export interface RailDispatchPlan extends $ObjectTypeDefinition {
        */
       validationDigest: $PropertyDef<'string', 'nullable', 'single'>;
     };
-    rid: 'ri.RailDispatchPlan';
+    rid: 'ri.RailDispatch';
     status: 'ACTIVE';
     titleProperty: 'entityId';
     type: 'object';
@@ -229,13 +268,13 @@ export interface RailDispatchPlan extends $ObjectTypeDefinition {
   };
 }
 
-export const RailDispatchPlan = {
+export const RailDispatch = {
   type: 'object',
-  apiName: 'RailDispatchPlan',
+  apiName: 'RailDispatch',
   osdkMetadata: $osdkMetadata,
   primaryKeyApiName: 'entityId',
   primaryKeyType: 'string',
   internalDoNotUseMetadata: {
-    rid: 'ri.RailDispatchPlan',
+    rid: 'ri.RailDispatch',
   },
-} satisfies RailDispatchPlan & { internalDoNotUseMetadata: { rid: string } } as RailDispatchPlan;
+} satisfies RailDispatch & { internalDoNotUseMetadata: { rid: string } } as RailDispatch;

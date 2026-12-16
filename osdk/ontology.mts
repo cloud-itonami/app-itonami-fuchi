@@ -1,9 +1,12 @@
 import {
+  type InterfaceType,
+  type ObjectType,
+  OntologyEntityTypeEnum,
   defineCreateObjectAction,
-  defineInterface,
   defineLink,
   defineObject,
-  defineSharedPropertyType,
+  importOntologyEntity,
+  importSharedPropertyType,
 } from "@osdk/maker";
 
 const str = () => ({ type: "string" as const });
@@ -31,119 +34,144 @@ const reqChoice = (values: readonly string[]) => ({
   allowedValues: oneOf(values),
 });
 
-export const sptValidationDigest = defineSharedPropertyType({
+// Canonical SharedPropertyTypes imported from com-junkawasaki/west-manifest governance-core (zero local duplication)
+export const sptValidationDigest = importSharedPropertyType({
   apiName: "validationDigest",
-  displayName: "Validation Digest",
-  type: "string",
-  description: "SHA-256 digest binding VALIDATE_ONLY admission to VALIDATE_AND_EXECUTE.",
+  packageName: "gov",
+  typeHint: "string",
 });
-export const sptExecutionMode = defineSharedPropertyType({
+export const sptExecutionMode = importSharedPropertyType({
   apiName: "executionMode",
-  displayName: "Execution Mode",
-  type: "string",
-  description: "Palantir OSDK governed execution mode.",
+  packageName: "gov",
+  typeHint: "string",
 });
-export const sptEgressPermitted = defineSharedPropertyType({
+export const sptEgressPermitted = importSharedPropertyType({
   apiName: "egressPermitted",
-  displayName: "Egress Permitted",
-  type: "boolean",
-  description: "Green-Cross ADR-2608130100 egress posture (false by default).",
+  packageName: "gov",
+  typeHint: "boolean",
 });
-export const sptGovernanceStatus = defineSharedPropertyType({
+export const sptGovernanceStatus = importSharedPropertyType({
   apiName: "governanceStatus",
-  displayName: "Governance Status",
-  type: "string",
-  description: "Fail-closed OSDK governance state.",
+  packageName: "gov",
+  typeHint: "string",
 });
 
-export const domainGovernedArtifact = defineInterface({
-  apiName: "DomainGovernedArtifact",
-  displayName: "DomainGovernedArtifact",
-  description: "Common governed interface for cloud-itonami/app-itonami-fuchi under ADR-2608130100 and ADR-0093.",
-  properties: {
-    validationDigest: sptValidationDigest,
-    executionMode: sptExecutionMode,
-    egressPermitted: sptEgressPermitted,
-    governanceStatus: sptGovernanceStatus,
+// Canonical InterfaceType imported from west-manifest.governance-core
+export const extDomainGovernedArtifact = {
+  __type: OntologyEntityTypeEnum.INTERFACE_TYPE,
+  apiName: "gov.DomainGovernedArtifact",
+  displayMetadata: {
+    displayName: "DomainGovernedArtifact",
+    description: "Canonical governed artifact interface imported from west-manifest governance-core.",
   },
-});
+  status: { type: "active" as const },
+  extendsInterfaces: [],
+  links: [],
+  propertiesV2: {
+    "gov.validationDigest": { required: true, sharedPropertyType: sptValidationDigest },
+    "gov.executionMode": { required: true, sharedPropertyType: sptExecutionMode },
+    "gov.egressPermitted": { required: true, sharedPropertyType: sptEgressPermitted },
+    "gov.governanceStatus": { required: true, sharedPropertyType: sptGovernanceStatus },
+  },
+  propertiesV3: {
+    "gov.validationDigest": { required: true, sharedPropertyType: sptValidationDigest },
+    "gov.executionMode": { required: true, sharedPropertyType: sptExecutionMode },
+    "gov.egressPermitted": { required: true, sharedPropertyType: sptEgressPermitted },
+    "gov.governanceStatus": { required: true, sharedPropertyType: sptGovernanceStatus },
+  },
+} as const;
+importOntologyEntity(extDomainGovernedArtifact as unknown as Parameters<typeof importOntologyEntity>[0]);
+
+// Canonical parent ObjectTypes imported for cross-ontology defineLink
+export const extRepositoryAnchor = {
+  __type: OntologyEntityTypeEnum.OBJECT_TYPE,
+  apiName: "gov.RepositoryAnchor",
+  displayName: "Repository Anchor",
+  pluralDisplayName: "Repository Anchors",
+  primaryKeyPropertyApiName: "repoId",
+  titlePropertyApiName: "repoId",
+  properties: [
+    { apiName: "repoId", type: "string", displayName: "Repository ID" },
+    { apiName: "org", type: "string", displayName: "Owned Organization" },
+    { apiName: "verificationState", type: "string", displayName: "Verification State" },
+  ],
+} as const;
+importOntologyEntity(extRepositoryAnchor as unknown as Parameters<typeof importOntologyEntity>[0]);
+
+export const extCanonicalParent = {
+  __type: OntologyEntityTypeEnum.OBJECT_TYPE,
+  apiName: "oac.SekaiShushuDomain",
+  displayName: "Sekai Shushu Domain",
+  pluralDisplayName: "Sekai Shushu Domains",
+  primaryKeyPropertyApiName: "domainId",
+  titlePropertyApiName: "domainId",
+  properties: [
+    { apiName: "domainId", type: "string", displayName: "Canonical Parent ID" },
+    { apiName: "canonicalCode", type: "string", displayName: "Canonical Code" },
+  ],
+} as const;
+importOntologyEntity(extCanonicalParent as unknown as Parameters<typeof importOntologyEntity>[0]);
 
 const interfaceMapping = [
   {
-    implements: domainGovernedArtifact,
+    implements: extDomainGovernedArtifact as unknown as InterfaceType,
     propertyMapping: [
-      { interfaceProperty: "validationDigest", mapsTo: "validationDigest" },
-      { interfaceProperty: "executionMode", mapsTo: "executionMode" },
-      { interfaceProperty: "egressPermitted", mapsTo: "egressPermitted" },
-      { interfaceProperty: "governanceStatus", mapsTo: "governanceStatus" },
+      { interfaceProperty: "gov.validationDigest", mapsTo: "validationDigest" },
+      { interfaceProperty: "gov.executionMode", mapsTo: "executionMode" },
+      { interfaceProperty: "gov.egressPermitted", mapsTo: "egressPermitted" },
+      { interfaceProperty: "gov.governanceStatus", mapsTo: "governanceStatus" },
     ],
   },
 ];
 
-export const objMaintainerShinsha = defineObject({
-  apiName: "MaintainerShinsha",
-  displayName: "Maintainer (信者)",
-  pluralDisplayName: "Maintainer (信者)s",
-  description: "A real-world maintainer who keeps etzhayyim's actors alive (business / robotics / remote-control) and is eligible for fuchi sustenance allocation.",
+export const objSustenanceAllocationPlan = defineObject({
+  apiName: "SustenanceAllocationPlan",
+  displayName: "Sustenance Allocation Plan",
+  pluralDisplayName: "Sustenance Allocation Plans",
+  description: "A dry-run in-kind allocation plan computed by Fuchi for a maintainer cohort, covering sustenance, commons-asset access, and tooling/compute entitlements.",
   primaryKeyPropertyApiName: "entityId",
   titlePropertyApiName: "entityId",
   implementsInterfaces: interfaceMapping,
   properties: {
     entityId: str(),
-    shinshaName: str(),
-    actorDomain: str(),
-    enrollmentTimestamp: ts(),
-    activeStatus: bool(),
-    validationDigest: str(),
-    executionMode: str(),
-    egressPermitted: bool(),
-    governanceStatus: str(),
+    planDigest: str(),
+    cohortSize: int(),
+    totalSustenanceUnits: dbl(),
+    computeAllocationRatio: dbl(),
+    isDryRun: bool(),
+    repositoryAnchorId: str(),
+    canonicalTargetId: str(),
+    ontologyVerificationState: str(),
+    validationDigest: { type: "string" as const, sharedPropertyType: sptValidationDigest },
+    executionMode: { type: "string" as const, sharedPropertyType: sptExecutionMode },
+    egressPermitted: { type: "boolean" as const, sharedPropertyType: sptEgressPermitted },
+    governanceStatus: { type: "string" as const, sharedPropertyType: sptGovernanceStatus },
     createdAt: ts(),
     updatedAt: ts(),
   },
 });
 
-export const objSustenanceEnvelope = defineObject({
-  apiName: "SustenanceEnvelope",
-  displayName: "Sustenance Envelope (扶持米)",
-  pluralDisplayName: "Sustenance Envelope (扶持米)s",
-  description: "An in-kind sustenance allocation envelope representing the feudal rice-stipend equivalent — the core unit of redistribution issued by fuchi.",
-  primaryKeyPropertyApiName: "entityId",
-  titlePropertyApiName: "entityId",
-  implementsInterfaces: interfaceMapping,
-  properties: {
-    entityId: str(),
-    envelopeType: str(),
-    allocationAmount: dbl(),
-    issuedTimestamp: ts(),
-    dryRunStatus: bool(),
-    validationDigest: str(),
-    executionMode: str(),
-    egressPermitted: bool(),
-    governanceStatus: str(),
-    createdAt: ts(),
-    updatedAt: ts(),
-  },
-});
-
-export const objRailDispatchPlan = defineObject({
-  apiName: "RailDispatchPlan",
-  displayName: "Rail Dispatch Plan",
-  pluralDisplayName: "Rail Dispatch Plans",
-  description: "A routing plan that dispatches sustenance, compute, or tooling resources along a named rail (hikari, murakumo, warifu, mitsuho, care-iyashi, okaimono, housing-commons).",
+export const objRailDispatch = defineObject({
+  apiName: "RailDispatch",
+  displayName: "Rail Dispatch",
+  pluralDisplayName: "Rail Dispatchs",
+  description: "A named rail dispatch channel (e.g., Hikari, Murakumo, Warifu) that routes allocation intents to specific sustenance or compute pipelines.",
   primaryKeyPropertyApiName: "entityId",
   titlePropertyApiName: "entityId",
   implementsInterfaces: interfaceMapping,
   properties: {
     entityId: str(),
     railName: str(),
-    dispatchTimestamp: ts(),
-    priorityRank: int(),
-    offlineReady: bool(),
-    validationDigest: str(),
-    executionMode: str(),
-    egressPermitted: bool(),
-    governanceStatus: str(),
+    dispatchCapacity: int(),
+    isOperational: bool(),
+    lastHealthCheck: ts(),
+    repositoryAnchorId: str(),
+    canonicalTargetId: str(),
+    ontologyVerificationState: str(),
+    validationDigest: { type: "string" as const, sharedPropertyType: sptValidationDigest },
+    executionMode: { type: "string" as const, sharedPropertyType: sptExecutionMode },
+    egressPermitted: { type: "boolean" as const, sharedPropertyType: sptEgressPermitted },
+    governanceStatus: { type: "string" as const, sharedPropertyType: sptGovernanceStatus },
     createdAt: ts(),
     updatedAt: ts(),
   },
@@ -153,43 +181,23 @@ export const objDisplacementEvent = defineObject({
   apiName: "DisplacementEvent",
   displayName: "Displacement Event",
   pluralDisplayName: "Displacement Events",
-  description: "A tracked event representing a maintainer displacement — transition out of or into the fuchi allocation pool, with tenure and governance scoring.",
+  description: "A recorded displacement event tracking maintainer status changes, tenure shifts, and L0 priority-path enrollment.",
   primaryKeyPropertyApiName: "entityId",
   titlePropertyApiName: "entityId",
   implementsInterfaces: interfaceMapping,
   properties: {
     entityId: str(),
-    displacementType: str(),
+    eventCategory: str(),
     tenureScore: dbl(),
-    occurredTimestamp: ts(),
-    governanceApproved: bool(),
-    validationDigest: str(),
-    executionMode: str(),
-    egressPermitted: bool(),
-    governanceStatus: str(),
-    createdAt: ts(),
-    updatedAt: ts(),
-  },
-});
-
-export const objAllocationIntent = defineObject({
-  apiName: "AllocationIntent",
-  displayName: "Allocation Intent",
-  pluralDisplayName: "Allocation Intents",
-  description: "A lexicon-governed intent record expressing what sustenance or resource allocation is requested or proposed for a maintainer or rail.",
-  primaryKeyPropertyApiName: "entityId",
-  titlePropertyApiName: "entityId",
-  implementsInterfaces: interfaceMapping,
-  properties: {
-    entityId: str(),
-    intentCategory: str(),
-    requestedAmount: dbl(),
-    submittedTimestamp: ts(),
-    fulfilledStatus: bool(),
-    validationDigest: str(),
-    executionMode: str(),
-    egressPermitted: bool(),
-    governanceStatus: str(),
+    priorityStackRank: int(),
+    occurredAt: ts(),
+    repositoryAnchorId: str(),
+    canonicalTargetId: str(),
+    ontologyVerificationState: str(),
+    validationDigest: { type: "string" as const, sharedPropertyType: sptValidationDigest },
+    executionMode: { type: "string" as const, sharedPropertyType: sptExecutionMode },
+    egressPermitted: { type: "boolean" as const, sharedPropertyType: sptEgressPermitted },
+    governanceStatus: { type: "string" as const, sharedPropertyType: sptGovernanceStatus },
     createdAt: ts(),
     updatedAt: ts(),
   },
@@ -199,75 +207,129 @@ export const objGovernanceDecision = defineObject({
   apiName: "GovernanceDecision",
   displayName: "Governance Decision",
   pluralDisplayName: "Governance Decisions",
-  description: "A governance decision record that authorizes or rejects a fuchi allocation, displacement, or rail dispatch — the authoritative gate for all outward actions.",
+  description: "A governance decision record capturing maintainer signatures, council approvals, and execution-mode gates for allocation actions.",
   primaryKeyPropertyApiName: "entityId",
   titlePropertyApiName: "entityId",
   implementsInterfaces: interfaceMapping,
   properties: {
     entityId: str(),
     decisionType: str(),
-    decisionTimestamp: ts(),
-    disclosureAttested: bool(),
-    voteCount: int(),
-    validationDigest: str(),
-    executionMode: str(),
-    egressPermitted: bool(),
-    governanceStatus: str(),
+    signatureCount: int(),
+    decidedAt: ts(),
+    repositoryAnchorId: str(),
+    canonicalTargetId: str(),
+    ontologyVerificationState: str(),
+    validationDigest: { type: "string" as const, sharedPropertyType: sptValidationDigest },
+    executionMode: { type: "string" as const, sharedPropertyType: sptExecutionMode },
+    egressPermitted: { type: "boolean" as const, sharedPropertyType: sptEgressPermitted },
+    governanceStatus: { type: "string" as const, sharedPropertyType: sptGovernanceStatus },
     createdAt: ts(),
     updatedAt: ts(),
   },
 });
 
-export const linkMaintainerSustenanceEnvelope = defineLink({
-  apiName: "maintainerSustenanceEnvelope",
+export const objSustenanceEnvelope = defineObject({
+  apiName: "SustenanceEnvelope",
+  displayName: "Sustenance Envelope",
+  pluralDisplayName: "Sustenance Envelopes",
+  description: "An individual in-kind sustenance envelope issued to a maintainer, tracking booking state and provisioning status.",
+  primaryKeyPropertyApiName: "entityId",
+  titlePropertyApiName: "entityId",
+  implementsInterfaces: interfaceMapping,
+  properties: {
+    entityId: str(),
+    envelopeType: str(),
+    quantityUnits: dbl(),
+    isProvisioned: bool(),
+    issuedAt: ts(),
+    repositoryAnchorId: str(),
+    canonicalTargetId: str(),
+    ontologyVerificationState: str(),
+    validationDigest: { type: "string" as const, sharedPropertyType: sptValidationDigest },
+    executionMode: { type: "string" as const, sharedPropertyType: sptExecutionMode },
+    egressPermitted: { type: "boolean" as const, sharedPropertyType: sptEgressPermitted },
+    governanceStatus: { type: "string" as const, sharedPropertyType: sptGovernanceStatus },
+    createdAt: ts(),
+    updatedAt: ts(),
+  },
+});
+
+export const objRoutingPlan = defineObject({
+  apiName: "RoutingPlan",
+  displayName: "Routing Plan",
+  pluralDisplayName: "Routing Plans",
+  description: "A routing plan that maps allocation intents to specific rail dispatches and sustenance envelopes, defining the delivery path.",
+  primaryKeyPropertyApiName: "entityId",
+  titlePropertyApiName: "entityId",
+  implementsInterfaces: interfaceMapping,
+  properties: {
+    entityId: str(),
+    routingDigest: str(),
+    hopCount: int(),
+    isOfflineReady: bool(),
+    lastModified: ts(),
+    repositoryAnchorId: str(),
+    canonicalTargetId: str(),
+    ontologyVerificationState: str(),
+    validationDigest: { type: "string" as const, sharedPropertyType: sptValidationDigest },
+    executionMode: { type: "string" as const, sharedPropertyType: sptExecutionMode },
+    egressPermitted: { type: "boolean" as const, sharedPropertyType: sptEgressPermitted },
+    governanceStatus: { type: "string" as const, sharedPropertyType: sptGovernanceStatus },
+    createdAt: ts(),
+    updatedAt: ts(),
+  },
+});
+
+export const linkPlanRoutesToRail = defineLink({
+  apiName: "planRoutesToRail",
   one: {
-    object: objMaintainerShinsha,
+    object: objSustenanceAllocationPlan,
     metadata: {
-      apiName: "sustenanceEnvelopes",
-      displayName: "sustenanceEnvelopes",
-      pluralDisplayName: "sustenanceEnvelopes",
+      apiName: "dispatches",
+      displayName: "dispatches",
+      pluralDisplayName: "dispatches",
       visibility: "NORMAL",
     },
   },
   toMany: {
-    object: objSustenanceEnvelope,
+    object: objRailDispatch,
     metadata: {
-      apiName: "maintainer",
-      displayName: "maintainer",
-      pluralDisplayName: "maintainer",
+      apiName: "routedPlans",
+      displayName: "routedPlans",
+      pluralDisplayName: "routedPlans",
       visibility: "NORMAL",
     },
   },
   manyForeignKeyProperty: "entityId",
 });
 
-export const linkRailDispatchSustenanceEnvelope = defineLink({
-  apiName: "railDispatchSustenanceEnvelope",
+export const linkRailCarriesEnvelope = defineLink({
+  apiName: "railCarriesEnvelope",
   one: {
-    object: objRailDispatchPlan,
+    object: objRailDispatch,
     metadata: {
-      apiName: "dispatchedEnvelopes",
-      displayName: "dispatchedEnvelopes",
-      pluralDisplayName: "dispatchedEnvelopes",
+      apiName: "envelopes",
+      displayName: "envelopes",
+      pluralDisplayName: "envelopes",
       visibility: "NORMAL",
     },
   },
   toMany: {
     object: objSustenanceEnvelope,
     metadata: {
-      apiName: "railPlan",
-      displayName: "railPlan",
-      pluralDisplayName: "railPlan",
+      apiName: "carryingRail",
+      displayName: "carryingRail",
+      pluralDisplayName: "carryingRail",
       visibility: "NORMAL",
     },
   },
   manyForeignKeyProperty: "entityId",
 });
 
-export const linkDisplacementMaintainer = defineLink({
-  apiName: "displacementMaintainer",
+export const linkEnvelopeTriggeredDisplacement = defineLink({
+  apiName: "envelopeTriggeredDisplacement",
   one: {
-    object: objDisplacementEvent,
+    object: objSustenanceEnvelope,
     metadata: {
       apiName: "displacementEvents",
       displayName: "displacementEvents",
@@ -276,74 +338,120 @@ export const linkDisplacementMaintainer = defineLink({
     },
   },
   toMany: {
-    object: objMaintainerShinsha,
+    object: objDisplacementEvent,
     metadata: {
-      apiName: "maintainer",
-      displayName: "maintainer",
-      pluralDisplayName: "maintainer",
+      apiName: "triggeringEnvelope",
+      displayName: "triggeringEnvelope",
+      pluralDisplayName: "triggeringEnvelope",
       visibility: "NORMAL",
     },
   },
   manyForeignKeyProperty: "entityId",
 });
 
-export const linkAllocationIntentRailDispatch = defineLink({
-  apiName: "allocationIntentRailDispatch",
+export const linkDisplacementGovernedByDecision = defineLink({
+  apiName: "displacementGovernedByDecision",
   one: {
-    object: objAllocationIntent,
+    object: objDisplacementEvent,
     metadata: {
-      apiName: "dispatchPlans",
-      displayName: "dispatchPlans",
-      pluralDisplayName: "dispatchPlans",
+      apiName: "governanceDecisions",
+      displayName: "governanceDecisions",
+      pluralDisplayName: "governanceDecisions",
       visibility: "NORMAL",
     },
   },
   toMany: {
-    object: objRailDispatchPlan,
-    metadata: {
-      apiName: "intent",
-      displayName: "intent",
-      pluralDisplayName: "intent",
-      visibility: "NORMAL",
-    },
-  },
-  manyForeignKeyProperty: "entityId",
-});
-
-export const linkGovernanceDecisionAllocationIntent = defineLink({
-  apiName: "governanceDecisionAllocationIntent",
-  one: {
     object: objGovernanceDecision,
     metadata: {
-      apiName: "governedIntents",
-      displayName: "governedIntents",
-      pluralDisplayName: "governedIntents",
-      visibility: "NORMAL",
-    },
-  },
-  toMany: {
-    object: objAllocationIntent,
-    metadata: {
-      apiName: "decision",
-      displayName: "decision",
-      pluralDisplayName: "decision",
+      apiName: "governingEvent",
+      displayName: "governingEvent",
+      pluralDisplayName: "governingEvent",
       visibility: "NORMAL",
     },
   },
   manyForeignKeyProperty: "entityId",
 });
 
-export const actionEnrollShinsha = defineCreateObjectAction({
-  objectType: objMaintainerShinsha,
-  apiName: "enroll-shinsha",
-  displayName: "Enroll Maintainer",
-  description: "Enroll a new maintainer (信者) into the fuchi allocation pool, creating a maintainer record with initial eligibility flags.",
+export const linkPlanRoutedByRoutingPlan = defineLink({
+  apiName: "planRoutedByRoutingPlan",
+  one: {
+    object: objSustenanceAllocationPlan,
+    metadata: {
+      apiName: "routingPlans",
+      displayName: "routingPlans",
+      pluralDisplayName: "routingPlans",
+      visibility: "NORMAL",
+    },
+  },
+  toMany: {
+    object: objRoutingPlan,
+    metadata: {
+      apiName: "routedPlan",
+      displayName: "routedPlan",
+      pluralDisplayName: "routedPlan",
+      visibility: "NORMAL",
+    },
+  },
+  manyForeignKeyProperty: "entityId",
+});
+
+export const linkToRepositoryAnchor = defineLink({
+  apiName: "fuchiSustenanceAllocatorToRepositoryAnchor",
+  one: {
+    object: extRepositoryAnchor as unknown as ObjectType,
+    metadata: {
+      apiName: "fuchiSustenanceAllocatorGovernedRecords",
+      displayName: "fuchiSustenanceAllocatorGovernedRecords",
+      pluralDisplayName: "fuchiSustenanceAllocatorGovernedRecords",
+      visibility: "NORMAL",
+    },
+  },
+  toMany: {
+    object: objSustenanceAllocationPlan,
+    metadata: {
+      apiName: "repositoryAnchor",
+      displayName: "repositoryAnchor",
+      pluralDisplayName: "repositoryAnchor",
+      visibility: "NORMAL",
+    },
+  },
+  manyForeignKeyProperty: "repositoryAnchorId",
+});
+
+export const linkToCanonicalParent = defineLink({
+  apiName: "fuchiSustenanceAllocatorToCanonicalParent",
+  one: {
+    object: extCanonicalParent as unknown as ObjectType,
+    metadata: {
+      apiName: "fuchiSustenanceAllocatorDomainItems",
+      displayName: "fuchiSustenanceAllocatorDomainItems",
+      pluralDisplayName: "fuchiSustenanceAllocatorDomainItems",
+      visibility: "NORMAL",
+    },
+  },
+  toMany: {
+    object: objSustenanceAllocationPlan,
+    metadata: {
+      apiName: "canonicalDomain",
+      displayName: "canonicalDomain",
+      pluralDisplayName: "canonicalDomain",
+      visibility: "NORMAL",
+    },
+  },
+  manyForeignKeyProperty: "canonicalTargetId",
+});
+
+export const actionComputeAllocationPlan = defineCreateObjectAction({
+  objectType: objSustenanceAllocationPlan,
+  apiName: "compute-allocation-plan",
+  displayName: "Compute Allocation Plan",
+  description: "Computes a new dry-run in-kind allocation plan for a maintainer cohort based on priority stack rank, tenure scores, and available rail capacity.",
   status: "active",
   parameterConfiguration: {
     entityId: reqStr(),
-    shinshaName: reqStr(),
-    actorDomain: reqStr(),
-    enrollmentTimestamp: reqTs(),
+    planDigest: reqStr(),
+    cohortSize: reqInt(),
+    totalSustenanceUnits: reqDbl(),
     egressPermitted: reqBool(),
     executionMode: reqChoice(["VALIDATE_ONLY", "VALIDATE_AND_EXECUTE"]),
     validationDigest: reqStr(),
@@ -352,36 +460,17 @@ export const actionEnrollShinsha = defineCreateObjectAction({
   },
 });
 
-export const actionIssueSustenanceEnvelope = defineCreateObjectAction({
-  objectType: objSustenanceEnvelope,
-  apiName: "issue-sustenance-envelope",
-  displayName: "Issue Sustenance Envelope",
-  description: "Issue a new in-kind sustenance envelope (扶持米) as a dry-run allocation plan for a maintainer.",
-  status: "active",
-  parameterConfiguration: {
-    entityId: reqStr(),
-    envelopeType: reqStr(),
-    allocationAmount: reqDbl(),
-    issuedTimestamp: reqTs(),
-    egressPermitted: reqBool(),
-    executionMode: reqChoice(["VALIDATE_ONLY", "VALIDATE_AND_EXECUTE"]),
-    validationDigest: reqStr(),
-    governanceStatus: reqChoice(["admitted", "passed", "recorded", "blocked"]),
-    createdAt: reqTs(),
-  },
-});
-
-export const actionDispatchRailPlan = defineCreateObjectAction({
-  objectType: objRailDispatchPlan,
-  apiName: "dispatch-rail-plan",
-  displayName: "Dispatch Rail Plan",
-  description: "Create or update a rail dispatch plan to route resources along a named rail (hikari, murakumo, warifu, mitsuho, care-iyashi, okaimono, housing-commons).",
+export const actionDispatchViaRail = defineCreateObjectAction({
+  objectType: objRailDispatch,
+  apiName: "dispatch-via-rail",
+  displayName: "Dispatch via Rail",
+  description: "Routes a validated allocation plan through a named rail dispatch channel, checking operational status and capacity before dispatch.",
   status: "active",
   parameterConfiguration: {
     entityId: reqStr(),
     railName: reqStr(),
-    dispatchTimestamp: reqTs(),
-    priorityRank: reqInt(),
+    dispatchCapacity: reqInt(),
+    isOperational: reqBool(),
     egressPermitted: reqBool(),
     executionMode: reqChoice(["VALIDATE_ONLY", "VALIDATE_AND_EXECUTE"]),
     validationDigest: reqStr(),
@@ -394,13 +483,13 @@ export const actionRecordDisplacementEvent = defineCreateObjectAction({
   objectType: objDisplacementEvent,
   apiName: "record-displacement-event",
   displayName: "Record Displacement Event",
-  description: "Record a displacement event for a maintainer, computing tenure score and flagging for governance review.",
+  description: "Records a displacement event (enrollment, tenure shift, or L0 priority change) and updates the priority stack accordingly.",
   status: "active",
   parameterConfiguration: {
     entityId: reqStr(),
-    displacementType: reqStr(),
+    eventCategory: reqStr(),
     tenureScore: reqDbl(),
-    occurredTimestamp: reqTs(),
+    priorityStackRank: reqInt(),
     egressPermitted: reqBool(),
     executionMode: reqChoice(["VALIDATE_ONLY", "VALIDATE_AND_EXECUTE"]),
     validationDigest: reqStr(),
@@ -413,13 +502,13 @@ export const actionApproveGovernanceDecision = defineCreateObjectAction({
   objectType: objGovernanceDecision,
   apiName: "approve-governance-decision",
   displayName: "Approve Governance Decision",
-  description: "Record a governance decision to approve or reject a pending allocation, displacement, or rail dispatch.",
+  description: "Records a governance decision with execution-mode gate, collects maintainer signatures, and sets the egress posture flag.",
   status: "active",
   parameterConfiguration: {
     entityId: reqStr(),
     decisionType: reqStr(),
-    decisionTimestamp: reqTs(),
-    disclosureAttested: reqBool(),
+    signatureCount: reqInt(),
+    decidedAt: reqTs(),
     egressPermitted: reqBool(),
     executionMode: reqChoice(["VALIDATE_ONLY", "VALIDATE_AND_EXECUTE"]),
     validationDigest: reqStr(),
@@ -428,17 +517,17 @@ export const actionApproveGovernanceDecision = defineCreateObjectAction({
   },
 });
 
-export const actionSubmitAllocationIntent = defineCreateObjectAction({
-  objectType: objAllocationIntent,
-  apiName: "submit-allocation-intent",
-  displayName: "Submit Allocation Intent",
-  description: "Submit a new allocation intent expressing a request for sustenance, compute, housing, tooling, or liquidity resources.",
+export const actionProvisionSustenanceEnvelope = defineCreateObjectAction({
+  objectType: objSustenanceEnvelope,
+  apiName: "provision-sustenance-envelope",
+  displayName: "Provision Sustenance Envelope",
+  description: "Provisions a sustenance envelope to a maintainer, transitioning it from issued to provisioned state with audit ledger entry.",
   status: "active",
   parameterConfiguration: {
     entityId: reqStr(),
-    intentCategory: reqStr(),
-    requestedAmount: reqDbl(),
-    submittedTimestamp: reqTs(),
+    envelopeType: reqStr(),
+    quantityUnits: reqDbl(),
+    isProvisioned: reqBool(),
     egressPermitted: reqBool(),
     executionMode: reqChoice(["VALIDATE_ONLY", "VALIDATE_AND_EXECUTE"]),
     validationDigest: reqStr(),

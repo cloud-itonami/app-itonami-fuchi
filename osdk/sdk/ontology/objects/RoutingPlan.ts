@@ -1,8 +1,7 @@
 import type { PropertyDef as $PropertyDef } from '@osdk/client';
 import { $osdkMetadata } from '../../OntologyMetadata.js';
 import type { $ExpectedClientVersion } from '../../OntologyMetadata.js';
-import type { SustenanceEnvelope } from './SustenanceEnvelope.js';
-import type { DisplacementEvent } from './DisplacementEvent.js';
+import type { SustenanceAllocationPlan } from './SustenanceAllocationPlan.js';
 import type {
   PropertyKeys as $PropertyKeys,
   ObjectTypeDefinition as $ObjectTypeDefinition,
@@ -16,38 +15,34 @@ import type {
   SingleLinkAccessor as $SingleLinkAccessor,
 } from '@osdk/client';
 
-export namespace MaintainerShinsha {
+export namespace RoutingPlan {
   export type PropertyKeys =
-    | 'activeStatus'
-    | 'actorDomain'
+    | 'canonicalTargetId'
     | 'createdAt'
     | 'egressPermitted'
-    | 'enrollmentTimestamp'
     | 'entityId'
     | 'executionMode'
     | 'governanceStatus'
-    | 'shinshaName'
+    | 'hopCount'
+    | 'isOfflineReady'
+    | 'lastModified'
+    | 'ontologyVerificationState'
+    | 'repositoryAnchorId'
+    | 'routingDigest'
     | 'updatedAt'
     | 'validationDigest';
 
   export interface Links {
-    readonly maintainer: $SingleLinkAccessor<DisplacementEvent>;
-    readonly sustenanceEnvelopes: SustenanceEnvelope.ObjectSet;
+    readonly routedPlan: $SingleLinkAccessor<SustenanceAllocationPlan>;
   }
 
   export interface Props {
     /**
      *   property status: active
      *
-     *   display name: 'ActiveStatus'
+     *   display name: 'CanonicalTargetId'
      */
-    readonly activeStatus: $PropType['boolean'] | undefined;
-    /**
-     *   property status: active
-     *
-     *   display name: 'ActorDomain'
-     */
-    readonly actorDomain: $PropType['string'] | undefined;
+    readonly canonicalTargetId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -60,12 +55,6 @@ export namespace MaintainerShinsha {
      *   display name: 'EgressPermitted'
      */
     readonly egressPermitted: $PropType['boolean'] | undefined;
-    /**
-     *   property status: active
-     *
-     *   display name: 'EnrollmentTimestamp'
-     */
-    readonly enrollmentTimestamp: $PropType['timestamp'] | undefined;
     /**
      *   property status: active
      *
@@ -87,9 +76,39 @@ export namespace MaintainerShinsha {
     /**
      *   property status: active
      *
-     *   display name: 'ShinshaName'
+     *   display name: 'HopCount'
      */
-    readonly shinshaName: $PropType['string'] | undefined;
+    readonly hopCount: $PropType['integer'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'IsOfflineReady'
+     */
+    readonly isOfflineReady: $PropType['boolean'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'LastModified'
+     */
+    readonly lastModified: $PropType['timestamp'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'OntologyVerificationState'
+     */
+    readonly ontologyVerificationState: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'RepositoryAnchorId'
+     */
+    readonly repositoryAnchorId: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'RoutingDigest'
+     */
+    readonly routingDigest: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -105,35 +124,35 @@ export namespace MaintainerShinsha {
   }
   export type StrictProps = Props;
 
-  export interface ObjectSet extends $ObjectSet<MaintainerShinsha, MaintainerShinsha.ObjectSet> {}
+  export interface ObjectSet extends $ObjectSet<RoutingPlan, RoutingPlan.ObjectSet> {}
 
   export type OsdkInstance<
     OPTIONS extends never | '$rid' = never,
-    K extends keyof MaintainerShinsha.Props = keyof MaintainerShinsha.Props,
-  > = $Osdk.Instance<MaintainerShinsha, OPTIONS, K>;
+    K extends keyof RoutingPlan.Props = keyof RoutingPlan.Props,
+  > = $Osdk.Instance<RoutingPlan, OPTIONS, K>;
 
   /** @deprecated use OsdkInstance */
   export type OsdkObject<
     OPTIONS extends never | '$rid' = never,
-    K extends keyof MaintainerShinsha.Props = keyof MaintainerShinsha.Props,
+    K extends keyof RoutingPlan.Props = keyof RoutingPlan.Props,
   > = OsdkInstance<OPTIONS, K>;
 }
 
-export interface MaintainerShinsha extends $ObjectTypeDefinition {
+export interface RoutingPlan extends $ObjectTypeDefinition {
   osdkMetadata: typeof $osdkMetadata;
   type: 'object';
-  apiName: 'MaintainerShinsha';
+  apiName: 'RoutingPlan';
   primaryKeyApiName: 'entityId';
   primaryKeyType: 'string';
   __DefinitionMetadata?: {
-    objectSet: MaintainerShinsha.ObjectSet;
-    props: MaintainerShinsha.Props;
-    linksType: MaintainerShinsha.Links;
-    strictProps: MaintainerShinsha.StrictProps;
+    objectSet: RoutingPlan.ObjectSet;
+    props: RoutingPlan.Props;
+    linksType: RoutingPlan.Links;
+    strictProps: RoutingPlan.StrictProps;
     requiredProps: 'entityId';
-    apiName: 'MaintainerShinsha';
-    description: "A real-world maintainer who keeps etzhayyim's actors alive (business / robotics / remote-control) and is eligible for fuchi sustenance allocation.";
-    displayName: 'Maintainer (信者)';
+    apiName: 'RoutingPlan';
+    description: 'A routing plan that maps allocation intents to specific rail dispatches and sustenance envelopes, defining the delivery path.';
+    displayName: 'Routing Plan';
     icon: {
       type: 'blueprint';
       color: '#2D72D2';
@@ -141,14 +160,13 @@ export interface MaintainerShinsha extends $ObjectTypeDefinition {
     };
     implements: [];
     interfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     inverseInterfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     links: {
-      maintainer: $ObjectMetadata.Link<DisplacementEvent, false>;
-      sustenanceEnvelopes: $ObjectMetadata.Link<SustenanceEnvelope, true>;
+      routedPlan: $ObjectMetadata.Link<SustenanceAllocationPlan, false>;
     };
     pluralDisplayName: '';
     primaryKeyApiName: 'entityId';
@@ -157,15 +175,9 @@ export interface MaintainerShinsha extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'ActiveStatus'
+       *   display name: 'CanonicalTargetId'
        */
-      activeStatus: $PropertyDef<'boolean', 'nullable', 'single'>;
-      /**
-       *   property status: active
-       *
-       *   display name: 'ActorDomain'
-       */
-      actorDomain: $PropertyDef<'string', 'nullable', 'single'>;
+      canonicalTargetId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -178,12 +190,6 @@ export interface MaintainerShinsha extends $ObjectTypeDefinition {
        *   display name: 'EgressPermitted'
        */
       egressPermitted: $PropertyDef<'boolean', 'nullable', 'single'>;
-      /**
-       *   property status: active
-       *
-       *   display name: 'EnrollmentTimestamp'
-       */
-      enrollmentTimestamp: $PropertyDef<'timestamp', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -205,9 +211,39 @@ export interface MaintainerShinsha extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'ShinshaName'
+       *   display name: 'HopCount'
        */
-      shinshaName: $PropertyDef<'string', 'nullable', 'single'>;
+      hopCount: $PropertyDef<'integer', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'IsOfflineReady'
+       */
+      isOfflineReady: $PropertyDef<'boolean', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'LastModified'
+       */
+      lastModified: $PropertyDef<'timestamp', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'OntologyVerificationState'
+       */
+      ontologyVerificationState: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'RepositoryAnchorId'
+       */
+      repositoryAnchorId: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'RoutingDigest'
+       */
+      routingDigest: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -221,7 +257,7 @@ export interface MaintainerShinsha extends $ObjectTypeDefinition {
        */
       validationDigest: $PropertyDef<'string', 'nullable', 'single'>;
     };
-    rid: 'ri.MaintainerShinsha';
+    rid: 'ri.RoutingPlan';
     status: 'ACTIVE';
     titleProperty: 'entityId';
     type: 'object';
@@ -229,13 +265,13 @@ export interface MaintainerShinsha extends $ObjectTypeDefinition {
   };
 }
 
-export const MaintainerShinsha = {
+export const RoutingPlan = {
   type: 'object',
-  apiName: 'MaintainerShinsha',
+  apiName: 'RoutingPlan',
   osdkMetadata: $osdkMetadata,
   primaryKeyApiName: 'entityId',
   primaryKeyType: 'string',
   internalDoNotUseMetadata: {
-    rid: 'ri.MaintainerShinsha',
+    rid: 'ri.RoutingPlan',
   },
-} satisfies MaintainerShinsha & { internalDoNotUseMetadata: { rid: string } } as MaintainerShinsha;
+} satisfies RoutingPlan & { internalDoNotUseMetadata: { rid: string } } as RoutingPlan;

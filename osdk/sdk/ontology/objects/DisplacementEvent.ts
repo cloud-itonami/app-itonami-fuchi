@@ -1,7 +1,8 @@
 import type { PropertyDef as $PropertyDef } from '@osdk/client';
 import { $osdkMetadata } from '../../OntologyMetadata.js';
 import type { $ExpectedClientVersion } from '../../OntologyMetadata.js';
-import type { MaintainerShinsha } from './MaintainerShinsha.js';
+import type { SustenanceEnvelope } from './SustenanceEnvelope.js';
+import type { GovernanceDecision } from './GovernanceDecision.js';
 import type {
   PropertyKeys as $PropertyKeys,
   ObjectTypeDefinition as $ObjectTypeDefinition,
@@ -17,35 +18,39 @@ import type {
 
 export namespace DisplacementEvent {
   export type PropertyKeys =
+    | 'canonicalTargetId'
     | 'createdAt'
-    | 'displacementType'
     | 'egressPermitted'
     | 'entityId'
+    | 'eventCategory'
     | 'executionMode'
-    | 'governanceApproved'
     | 'governanceStatus'
-    | 'occurredTimestamp'
+    | 'occurredAt'
+    | 'ontologyVerificationState'
+    | 'priorityStackRank'
+    | 'repositoryAnchorId'
     | 'tenureScore'
     | 'updatedAt'
     | 'validationDigest';
 
   export interface Links {
-    readonly displacementEvents: MaintainerShinsha.ObjectSet;
+    readonly governanceDecisions: GovernanceDecision.ObjectSet;
+    readonly triggeringEnvelope: $SingleLinkAccessor<SustenanceEnvelope>;
   }
 
   export interface Props {
     /**
      *   property status: active
      *
-     *   display name: 'CreatedAt'
+     *   display name: 'CanonicalTargetId'
      */
-    readonly createdAt: $PropType['timestamp'] | undefined;
+    readonly canonicalTargetId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'DisplacementType'
+     *   display name: 'CreatedAt'
      */
-    readonly displacementType: $PropType['string'] | undefined;
+    readonly createdAt: $PropType['timestamp'] | undefined;
     /**
      *   property status: active
      *
@@ -61,15 +66,15 @@ export namespace DisplacementEvent {
     /**
      *   property status: active
      *
-     *   display name: 'ExecutionMode'
+     *   display name: 'EventCategory'
      */
-    readonly executionMode: $PropType['string'] | undefined;
+    readonly eventCategory: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'GovernanceApproved'
+     *   display name: 'ExecutionMode'
      */
-    readonly governanceApproved: $PropType['boolean'] | undefined;
+    readonly executionMode: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -79,9 +84,27 @@ export namespace DisplacementEvent {
     /**
      *   property status: active
      *
-     *   display name: 'OccurredTimestamp'
+     *   display name: 'OccurredAt'
      */
-    readonly occurredTimestamp: $PropType['timestamp'] | undefined;
+    readonly occurredAt: $PropType['timestamp'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'OntologyVerificationState'
+     */
+    readonly ontologyVerificationState: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'PriorityStackRank'
+     */
+    readonly priorityStackRank: $PropType['integer'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'RepositoryAnchorId'
+     */
+    readonly repositoryAnchorId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -130,7 +153,7 @@ export interface DisplacementEvent extends $ObjectTypeDefinition {
     strictProps: DisplacementEvent.StrictProps;
     requiredProps: 'entityId';
     apiName: 'DisplacementEvent';
-    description: 'A tracked event representing a maintainer displacement — transition out of or into the fuchi allocation pool, with tenure and governance scoring.';
+    description: 'A recorded displacement event tracking maintainer status changes, tenure shifts, and L0 priority-path enrollment.';
     displayName: 'Displacement Event';
     icon: {
       type: 'blueprint';
@@ -139,13 +162,14 @@ export interface DisplacementEvent extends $ObjectTypeDefinition {
     };
     implements: [];
     interfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     inverseInterfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     links: {
-      displacementEvents: $ObjectMetadata.Link<MaintainerShinsha, true>;
+      governanceDecisions: $ObjectMetadata.Link<GovernanceDecision, true>;
+      triggeringEnvelope: $ObjectMetadata.Link<SustenanceEnvelope, false>;
     };
     pluralDisplayName: '';
     primaryKeyApiName: 'entityId';
@@ -154,15 +178,15 @@ export interface DisplacementEvent extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'CreatedAt'
+       *   display name: 'CanonicalTargetId'
        */
-      createdAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
+      canonicalTargetId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'DisplacementType'
+       *   display name: 'CreatedAt'
        */
-      displacementType: $PropertyDef<'string', 'nullable', 'single'>;
+      createdAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -178,15 +202,15 @@ export interface DisplacementEvent extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'ExecutionMode'
+       *   display name: 'EventCategory'
        */
-      executionMode: $PropertyDef<'string', 'nullable', 'single'>;
+      eventCategory: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'GovernanceApproved'
+       *   display name: 'ExecutionMode'
        */
-      governanceApproved: $PropertyDef<'boolean', 'nullable', 'single'>;
+      executionMode: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -196,9 +220,27 @@ export interface DisplacementEvent extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'OccurredTimestamp'
+       *   display name: 'OccurredAt'
        */
-      occurredTimestamp: $PropertyDef<'timestamp', 'nullable', 'single'>;
+      occurredAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'OntologyVerificationState'
+       */
+      ontologyVerificationState: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'PriorityStackRank'
+       */
+      priorityStackRank: $PropertyDef<'integer', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'RepositoryAnchorId'
+       */
+      repositoryAnchorId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
