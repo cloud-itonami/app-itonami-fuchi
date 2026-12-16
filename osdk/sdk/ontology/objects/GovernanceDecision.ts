@@ -1,7 +1,7 @@
 import type { PropertyDef as $PropertyDef } from '@osdk/client';
 import { $osdkMetadata } from '../../OntologyMetadata.js';
 import type { $ExpectedClientVersion } from '../../OntologyMetadata.js';
-import type { AllocationIntent } from './AllocationIntent.js';
+import type { DisplacementEvent } from './DisplacementEvent.js';
 import type {
   PropertyKeys as $PropertyKeys,
   ObjectTypeDefinition as $ObjectTypeDefinition,
@@ -17,23 +17,31 @@ import type {
 
 export namespace GovernanceDecision {
   export type PropertyKeys =
+    | 'canonicalTargetId'
     | 'createdAt'
-    | 'decisionTimestamp'
+    | 'decidedAt'
     | 'decisionType'
-    | 'disclosureAttested'
     | 'egressPermitted'
     | 'entityId'
     | 'executionMode'
     | 'governanceStatus'
+    | 'ontologyVerificationState'
+    | 'repositoryAnchorId'
+    | 'signatureCount'
     | 'updatedAt'
-    | 'validationDigest'
-    | 'voteCount';
+    | 'validationDigest';
 
   export interface Links {
-    readonly governedIntents: AllocationIntent.ObjectSet;
+    readonly governingEvent: $SingleLinkAccessor<DisplacementEvent>;
   }
 
   export interface Props {
+    /**
+     *   property status: active
+     *
+     *   display name: 'CanonicalTargetId'
+     */
+    readonly canonicalTargetId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -43,21 +51,15 @@ export namespace GovernanceDecision {
     /**
      *   property status: active
      *
-     *   display name: 'DecisionTimestamp'
+     *   display name: 'DecidedAt'
      */
-    readonly decisionTimestamp: $PropType['timestamp'] | undefined;
+    readonly decidedAt: $PropType['timestamp'] | undefined;
     /**
      *   property status: active
      *
      *   display name: 'DecisionType'
      */
     readonly decisionType: $PropType['string'] | undefined;
-    /**
-     *   property status: active
-     *
-     *   display name: 'DisclosureAttested'
-     */
-    readonly disclosureAttested: $PropType['boolean'] | undefined;
     /**
      *   property status: active
      *
@@ -85,6 +87,24 @@ export namespace GovernanceDecision {
     /**
      *   property status: active
      *
+     *   display name: 'OntologyVerificationState'
+     */
+    readonly ontologyVerificationState: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'RepositoryAnchorId'
+     */
+    readonly repositoryAnchorId: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'SignatureCount'
+     */
+    readonly signatureCount: $PropType['integer'] | undefined;
+    /**
+     *   property status: active
+     *
      *   display name: 'UpdatedAt'
      */
     readonly updatedAt: $PropType['timestamp'] | undefined;
@@ -94,12 +114,6 @@ export namespace GovernanceDecision {
      *   display name: 'ValidationDigest'
      */
     readonly validationDigest: $PropType['string'] | undefined;
-    /**
-     *   property status: active
-     *
-     *   display name: 'VoteCount'
-     */
-    readonly voteCount: $PropType['integer'] | undefined;
   }
   export type StrictProps = Props;
 
@@ -130,7 +144,7 @@ export interface GovernanceDecision extends $ObjectTypeDefinition {
     strictProps: GovernanceDecision.StrictProps;
     requiredProps: 'entityId';
     apiName: 'GovernanceDecision';
-    description: 'A governance decision record that authorizes or rejects a fuchi allocation, displacement, or rail dispatch — the authoritative gate for all outward actions.';
+    description: 'A governance decision record capturing maintainer signatures, council approvals, and execution-mode gates for allocation actions.';
     displayName: 'Governance Decision';
     icon: {
       type: 'blueprint';
@@ -139,18 +153,24 @@ export interface GovernanceDecision extends $ObjectTypeDefinition {
     };
     implements: [];
     interfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     inverseInterfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     links: {
-      governedIntents: $ObjectMetadata.Link<AllocationIntent, true>;
+      governingEvent: $ObjectMetadata.Link<DisplacementEvent, false>;
     };
     pluralDisplayName: '';
     primaryKeyApiName: 'entityId';
     primaryKeyType: 'string';
     properties: {
+      /**
+       *   property status: active
+       *
+       *   display name: 'CanonicalTargetId'
+       */
+      canonicalTargetId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -160,21 +180,15 @@ export interface GovernanceDecision extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'DecisionTimestamp'
+       *   display name: 'DecidedAt'
        */
-      decisionTimestamp: $PropertyDef<'timestamp', 'nullable', 'single'>;
+      decidedAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
       /**
        *   property status: active
        *
        *   display name: 'DecisionType'
        */
       decisionType: $PropertyDef<'string', 'nullable', 'single'>;
-      /**
-       *   property status: active
-       *
-       *   display name: 'DisclosureAttested'
-       */
-      disclosureAttested: $PropertyDef<'boolean', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -202,6 +216,24 @@ export interface GovernanceDecision extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
+       *   display name: 'OntologyVerificationState'
+       */
+      ontologyVerificationState: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'RepositoryAnchorId'
+       */
+      repositoryAnchorId: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'SignatureCount'
+       */
+      signatureCount: $PropertyDef<'integer', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
        *   display name: 'UpdatedAt'
        */
       updatedAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
@@ -211,12 +243,6 @@ export interface GovernanceDecision extends $ObjectTypeDefinition {
        *   display name: 'ValidationDigest'
        */
       validationDigest: $PropertyDef<'string', 'nullable', 'single'>;
-      /**
-       *   property status: active
-       *
-       *   display name: 'VoteCount'
-       */
-      voteCount: $PropertyDef<'integer', 'nullable', 'single'>;
     };
     rid: 'ri.GovernanceDecision';
     status: 'ACTIVE';

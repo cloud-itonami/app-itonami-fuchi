@@ -1,0 +1,48 @@
+; Markdown Documentation OaC Manifest for cloud-itonami/app-itonami-fuchi
+; Metadata + SHA-256 index only (full-text-held: false, ADR-0093 safe).
+
+(ontology cloud.itonami.fuchisustenanceallocator.docs
+  (:version 1)
+  (:schema-version "kotoba/oac/v1")
+  (:authority "cloud-itonami/app-itonami-fuchi")
+  (:imports ["lang/ontology-as-code.kotoba" "west-manifest/docs/process-cycle/ontology/oac/governance-core.kotoba"])
+  (:md-count 6)
+  (:full-text-held false)
+
+  (instance :gov/DocumentationArtifact :md/doc-1
+    (:md/path "AGENTS.md")
+    (:md/role :doc)
+    (:md/bytes 6382)
+    (:md/sha256 "9476324de15ea1118be8c44661d79122d77b46e4a74186ce4ce38b7a7a49d332"))
+
+  (instance :gov/DocumentationArtifact :md/doc-2
+    (:md/path "MATURITY.md")
+    (:md/role :doc)
+    (:md/bytes 8402)
+    (:md/sha256 "d62cb27027ed80bea0d03f542f6e1254f294d66c1d6d7220b2536a0b22a2d4ea"))
+
+  (instance :gov/DocumentationArtifact :md/doc-3
+    (:md/path "README.md")
+    (:md/role :readme)
+    (:md/bytes 21171)
+    (:md/sha256 "d21d0f3958e4c157d9b4d3030cf873057aed5c4aa97bce6ec44e2d878123ed5f"))
+
+  (instance :gov/DocumentationArtifact :md/doc-4
+    (:md/path "data/rail-design-catalog.md")
+    (:md/role :doc)
+    (:md/bytes 1326)
+    (:md/sha256 "16b0ec7f9037f4704495828064287ae565effeef481aa845df5a36fd515f271e"))
+
+  (instance :gov/DocumentationArtifact :md/doc-5
+    (:md/path "public/README.md")
+    (:md/role :readme)
+    (:md/bytes 3123)
+    (:md/sha256 "e6df7a226db29ca61b2071a2a4a7650ddde901d8c2c8605fdfba2f97321c4b83"))
+
+  (instance :gov/DocumentationArtifact :md/doc-6
+    (:md/path "public/scorecard.md")
+    (:md/role :doc)
+    (:md/bytes 16168)
+    (:md/sha256 "80a39280e3b39a75e0e228b542764115d9552ccee3408347feaa47f4c03d2f7f"))
+
+)

@@ -8,14 +8,26 @@ import type {
 } from '@osdk/client';
 import { $osdkMetadata } from '../../OntologyMetadata.js';
 
-export namespace submitAllocationIntent {
+export namespace dispatchViaRail {
   // Represents the definition of the parameters for the action
   export type ParamsDefinition = {
+    canonicalTargetId: {
+      displayName: 'CanonicalTargetId';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
+    };
     createdAt: {
       displayName: 'CreatedAt';
       multiplicity: false;
       nullable: false;
       type: 'timestamp';
+    };
+    dispatchCapacity: {
+      displayName: 'DispatchCapacity';
+      multiplicity: false;
+      nullable: false;
+      type: 'integer';
     };
     egressPermitted: {
       displayName: 'EgressPermitted';
@@ -35,35 +47,41 @@ export namespace submitAllocationIntent {
       nullable: false;
       type: 'string';
     };
-    fulfilledStatus: {
-      displayName: 'FulfilledStatus';
-      multiplicity: false;
-      nullable: true;
-      type: 'boolean';
-    };
     governanceStatus: {
       displayName: 'GovernanceStatus';
       multiplicity: false;
       nullable: false;
       type: 'string';
     };
-    intentCategory: {
-      displayName: 'IntentCategory';
+    isOperational: {
+      displayName: 'IsOperational';
+      multiplicity: false;
+      nullable: false;
+      type: 'boolean';
+    };
+    lastHealthCheck: {
+      displayName: 'LastHealthCheck';
+      multiplicity: false;
+      nullable: true;
+      type: 'timestamp';
+    };
+    ontologyVerificationState: {
+      displayName: 'OntologyVerificationState';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
+    };
+    railName: {
+      displayName: 'RailName';
       multiplicity: false;
       nullable: false;
       type: 'string';
     };
-    requestedAmount: {
-      displayName: 'RequestedAmount';
+    repositoryAnchorId: {
+      displayName: 'RepositoryAnchorId';
       multiplicity: false;
-      nullable: false;
-      type: 'double';
-    };
-    submittedTimestamp: {
-      displayName: 'SubmittedTimestamp';
-      multiplicity: false;
-      nullable: false;
-      type: 'timestamp';
+      nullable: true;
+      type: 'string';
     };
     updatedAt: {
       displayName: 'UpdatedAt';
@@ -80,10 +98,14 @@ export namespace submitAllocationIntent {
   };
 
   /**
-   * Submit a new allocation intent expressing a request for sustenance, compute, housing, tooling, or liquidity resources.
+   * Routes a validated allocation plan through a named rail dispatch channel, checking operational status and capacity before dispatch.
    */
   export interface Params {
+    readonly canonicalTargetId?: ActionParam.PrimitiveType<'string'> | null;
+
     readonly createdAt: ActionParam.PrimitiveType<'timestamp'>;
+
+    readonly dispatchCapacity: ActionParam.PrimitiveType<'integer'>;
 
     readonly egressPermitted: ActionParam.PrimitiveType<'boolean'>;
 
@@ -91,15 +113,17 @@ export namespace submitAllocationIntent {
 
     readonly executionMode: ActionParam.PrimitiveType<'string'>;
 
-    readonly fulfilledStatus?: ActionParam.PrimitiveType<'boolean'> | null;
-
     readonly governanceStatus: ActionParam.PrimitiveType<'string'>;
 
-    readonly intentCategory: ActionParam.PrimitiveType<'string'>;
+    readonly isOperational: ActionParam.PrimitiveType<'boolean'>;
 
-    readonly requestedAmount: ActionParam.PrimitiveType<'double'>;
+    readonly lastHealthCheck?: ActionParam.PrimitiveType<'timestamp'> | null;
 
-    readonly submittedTimestamp: ActionParam.PrimitiveType<'timestamp'>;
+    readonly ontologyVerificationState?: ActionParam.PrimitiveType<'string'> | null;
+
+    readonly railName: ActionParam.PrimitiveType<'string'>;
+
+    readonly repositoryAnchorId?: ActionParam.PrimitiveType<'string'> | null;
 
     readonly updatedAt?: ActionParam.PrimitiveType<'timestamp'> | null;
 
@@ -109,67 +133,70 @@ export namespace submitAllocationIntent {
   // Represents a fqn of the action
   export interface Signatures {
     /**
-     * Submit a new allocation intent expressing a request for sustenance, compute, housing, tooling, or liquidity resources.
+     * Routes a validated allocation plan through a named rail dispatch channel, checking operational status and capacity before dispatch.
      */
     applyAction<OP extends ApplyActionOptions>(
-      args: submitAllocationIntent.Params,
+      args: dispatchViaRail.Params,
       options?: OP,
     ): Promise<ActionReturnTypeForOptions<OP>>;
 
     batchApplyAction<OP extends ApplyBatchActionOptions>(
-      args: ReadonlyArray<submitAllocationIntent.Params>,
+      args: ReadonlyArray<dispatchViaRail.Params>,
       options?: OP,
     ): Promise<ActionReturnTypeForOptions<OP>>;
   }
 }
 
 /**
- * Submit a new allocation intent expressing a request for sustenance, compute, housing, tooling, or liquidity resources.
+ * Routes a validated allocation plan through a named rail dispatch channel, checking operational status and capacity before dispatch.
  *
  * **Note on null values:** _For optional parameters, explicitly providing a null value instead of undefined
  * can change the behavior of the applied action. If prefills are configured, null prevents them
  * from being applied. If a parameter modifies an object's property, null will clear the data from
  * the object, whereas undefined would not modify that property._
+ * @param {ActionParam.PrimitiveType<"string">} [canonicalTargetId]
  * @param {ActionParam.PrimitiveType<"timestamp">} createdAt
+ * @param {ActionParam.PrimitiveType<"integer">} dispatchCapacity
  * @param {ActionParam.PrimitiveType<"boolean">} egressPermitted
  * @param {ActionParam.PrimitiveType<"string">} entityId
  * @param {ActionParam.PrimitiveType<"string">} executionMode
- * @param {ActionParam.PrimitiveType<"boolean">} [fulfilledStatus]
  * @param {ActionParam.PrimitiveType<"string">} governanceStatus
- * @param {ActionParam.PrimitiveType<"string">} intentCategory
- * @param {ActionParam.PrimitiveType<"double">} requestedAmount
- * @param {ActionParam.PrimitiveType<"timestamp">} submittedTimestamp
+ * @param {ActionParam.PrimitiveType<"boolean">} isOperational
+ * @param {ActionParam.PrimitiveType<"timestamp">} [lastHealthCheck]
+ * @param {ActionParam.PrimitiveType<"string">} [ontologyVerificationState]
+ * @param {ActionParam.PrimitiveType<"string">} railName
+ * @param {ActionParam.PrimitiveType<"string">} [repositoryAnchorId]
  * @param {ActionParam.PrimitiveType<"timestamp">} [updatedAt]
  * @param {ActionParam.PrimitiveType<"string">} validationDigest
  */
-export interface submitAllocationIntent extends ActionDefinition<submitAllocationIntent.Signatures> {
+export interface dispatchViaRail extends ActionDefinition<dispatchViaRail.Signatures> {
   __DefinitionMetadata?: {
-    apiName: 'submitAllocationIntent';
-    description: 'Submit a new allocation intent expressing a request for sustenance, compute, housing, tooling, or liquidity resources.';
-    displayName: 'Submit Allocation Intent';
+    apiName: 'dispatchViaRail';
+    description: 'Routes a validated allocation plan through a named rail dispatch channel, checking operational status and capacity before dispatch.';
+    displayName: 'Dispatch via Rail';
     modifiedEntities: {
-      AllocationIntent: {
+      RailDispatch: {
         created: true;
         modified: false;
       };
     };
-    parameters: submitAllocationIntent.ParamsDefinition;
-    rid: 'ri.action.submit-allocation-intent';
+    parameters: dispatchViaRail.ParamsDefinition;
+    rid: 'ri.action.dispatch-via-rail';
     status: 'ACTIVE';
     type: 'action';
-    unsanitizedApiName: 'submit-allocation-intent';
+    unsanitizedApiName: 'dispatch-via-rail';
 
-    signatures: submitAllocationIntent.Signatures;
+    signatures: dispatchViaRail.Signatures;
   };
-  apiName: 'submitAllocationIntent';
+  apiName: 'dispatchViaRail';
   type: 'action';
-  unsanitizedApiName: 'submit-allocation-intent';
+  unsanitizedApiName: 'dispatch-via-rail';
   osdkMetadata: typeof $osdkMetadata;
 }
 
-export const submitAllocationIntent: submitAllocationIntent = {
-  apiName: 'submitAllocationIntent',
+export const dispatchViaRail: dispatchViaRail = {
+  apiName: 'dispatchViaRail',
   type: 'action',
-  unsanitizedApiName: 'submit-allocation-intent',
+  unsanitizedApiName: 'dispatch-via-rail',
   osdkMetadata: $osdkMetadata,
 };

@@ -1,8 +1,8 @@
 import type { PropertyDef as $PropertyDef } from '@osdk/client';
 import { $osdkMetadata } from '../../OntologyMetadata.js';
 import type { $ExpectedClientVersion } from '../../OntologyMetadata.js';
-import type { MaintainerShinsha } from './MaintainerShinsha.js';
-import type { RailDispatchPlan } from './RailDispatchPlan.js';
+import type { RailDispatch } from './RailDispatch.js';
+import type { DisplacementEvent } from './DisplacementEvent.js';
 import type {
   PropertyKeys as $PropertyKeys,
   ObjectTypeDefinition as $ObjectTypeDefinition,
@@ -18,42 +18,39 @@ import type {
 
 export namespace SustenanceEnvelope {
   export type PropertyKeys =
-    | 'allocationAmount'
+    | 'canonicalTargetId'
     | 'createdAt'
-    | 'dryRunStatus'
     | 'egressPermitted'
     | 'entityId'
     | 'envelopeType'
     | 'executionMode'
     | 'governanceStatus'
-    | 'issuedTimestamp'
+    | 'isProvisioned'
+    | 'issuedAt'
+    | 'ontologyVerificationState'
+    | 'quantityUnits'
+    | 'repositoryAnchorId'
     | 'updatedAt'
     | 'validationDigest';
 
   export interface Links {
-    readonly maintainer: $SingleLinkAccessor<MaintainerShinsha>;
-    readonly railPlan: $SingleLinkAccessor<RailDispatchPlan>;
+    readonly carryingRail: $SingleLinkAccessor<RailDispatch>;
+    readonly displacementEvents: DisplacementEvent.ObjectSet;
   }
 
   export interface Props {
     /**
      *   property status: active
      *
-     *   display name: 'AllocationAmount'
+     *   display name: 'CanonicalTargetId'
      */
-    readonly allocationAmount: $PropType['double'] | undefined;
+    readonly canonicalTargetId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
      *   display name: 'CreatedAt'
      */
     readonly createdAt: $PropType['timestamp'] | undefined;
-    /**
-     *   property status: active
-     *
-     *   display name: 'DryRunStatus'
-     */
-    readonly dryRunStatus: $PropType['boolean'] | undefined;
     /**
      *   property status: active
      *
@@ -87,9 +84,33 @@ export namespace SustenanceEnvelope {
     /**
      *   property status: active
      *
-     *   display name: 'IssuedTimestamp'
+     *   display name: 'IsProvisioned'
      */
-    readonly issuedTimestamp: $PropType['timestamp'] | undefined;
+    readonly isProvisioned: $PropType['boolean'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'IssuedAt'
+     */
+    readonly issuedAt: $PropType['timestamp'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'OntologyVerificationState'
+     */
+    readonly ontologyVerificationState: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'QuantityUnits'
+     */
+    readonly quantityUnits: $PropType['double'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'RepositoryAnchorId'
+     */
+    readonly repositoryAnchorId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -132,8 +153,8 @@ export interface SustenanceEnvelope extends $ObjectTypeDefinition {
     strictProps: SustenanceEnvelope.StrictProps;
     requiredProps: 'entityId';
     apiName: 'SustenanceEnvelope';
-    description: 'An in-kind sustenance allocation envelope representing the feudal rice-stipend equivalent — the core unit of redistribution issued by fuchi.';
-    displayName: 'Sustenance Envelope (扶持米)';
+    description: 'An individual in-kind sustenance envelope issued to a maintainer, tracking booking state and provisioning status.';
+    displayName: 'Sustenance Envelope';
     icon: {
       type: 'blueprint';
       color: '#2D72D2';
@@ -141,14 +162,14 @@ export interface SustenanceEnvelope extends $ObjectTypeDefinition {
     };
     implements: [];
     interfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     inverseInterfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     links: {
-      maintainer: $ObjectMetadata.Link<MaintainerShinsha, false>;
-      railPlan: $ObjectMetadata.Link<RailDispatchPlan, false>;
+      carryingRail: $ObjectMetadata.Link<RailDispatch, false>;
+      displacementEvents: $ObjectMetadata.Link<DisplacementEvent, true>;
     };
     pluralDisplayName: '';
     primaryKeyApiName: 'entityId';
@@ -157,21 +178,15 @@ export interface SustenanceEnvelope extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'AllocationAmount'
+       *   display name: 'CanonicalTargetId'
        */
-      allocationAmount: $PropertyDef<'double', 'nullable', 'single'>;
+      canonicalTargetId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
        *   display name: 'CreatedAt'
        */
       createdAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
-      /**
-       *   property status: active
-       *
-       *   display name: 'DryRunStatus'
-       */
-      dryRunStatus: $PropertyDef<'boolean', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -205,9 +220,33 @@ export interface SustenanceEnvelope extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'IssuedTimestamp'
+       *   display name: 'IsProvisioned'
        */
-      issuedTimestamp: $PropertyDef<'timestamp', 'nullable', 'single'>;
+      isProvisioned: $PropertyDef<'boolean', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'IssuedAt'
+       */
+      issuedAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'OntologyVerificationState'
+       */
+      ontologyVerificationState: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'QuantityUnits'
+       */
+      quantityUnits: $PropertyDef<'double', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'RepositoryAnchorId'
+       */
+      repositoryAnchorId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *

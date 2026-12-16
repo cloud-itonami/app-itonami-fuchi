@@ -1,6 +1,5 @@
 export { approveGovernanceDecision } from './actions/approveGovernanceDecision.js';
-export { dispatchRailPlan } from './actions/dispatchRailPlan.js';
-export { enrollShinsha } from './actions/enrollShinsha.js';
-export { issueSustenanceEnvelope } from './actions/issueSustenanceEnvelope.js';
+export { computeAllocationPlan } from './actions/computeAllocationPlan.js';
+export { dispatchViaRail } from './actions/dispatchViaRail.js';
+export { provisionSustenanceEnvelope } from './actions/provisionSustenanceEnvelope.js';
 export { recordDisplacementEvent } from './actions/recordDisplacementEvent.js';
-export { submitAllocationIntent } from './actions/submitAllocationIntent.js';
